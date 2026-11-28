@@ -42,6 +42,7 @@ BidForge is distributed under the All Rights Reserved terms in [LICENSE](LICENSE
 | pkg-config | 0.3.34 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/pkg-config/0.3.34) |
 | proc-macro2 | 1.0.107 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/proc-macro2/1.0.107) |
 | quote | 1.0.47 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/quote/1.0.47) |
+| ring | 0.17.14 | Apache-2.0 AND ISC | [crates.io](https://crates.io/crates/ring/0.17.14) |
 | rsqlite-vfs | 0.2.0 | MIT | [crates.io](https://crates.io/crates/rsqlite-vfs/0.2.0) |
 | rusqlite | 0.43.0 | MIT | [crates.io](https://crates.io/crates/rusqlite/0.43.0) |
 | ryu | 1.0.23 | Apache-2.0 OR BSL-1.0 | [crates.io](https://crates.io/crates/ryu/1.0.23) |

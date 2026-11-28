@@ -25,6 +25,17 @@ pub fn open_database(path: &Path) -> rusqlite::Result<Connection> {
 pub fn initialize(connection: &Connection) -> rusqlite::Result<()> {
     connection.execute_batch(
         "PRAGMA foreign_keys = ON;
+         CREATE TABLE IF NOT EXISTS accounts (
+           id TEXT PRIMARY KEY, email TEXT NOT NULL UNIQUE,
+           display_name TEXT NOT NULL, company_name TEXT NOT NULL,
+           role TEXT NOT NULL CHECK(role IN ('buyer','vendor')),
+           password_salt BLOB NOT NULL, password_hash BLOB NOT NULL,
+           created_at INTEGER NOT NULL
+         );
+         CREATE TABLE IF NOT EXISTS sessions (
+           token_hash BLOB PRIMARY KEY, account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+           expires_at INTEGER NOT NULL, created_at INTEGER NOT NULL
+         );
          CREATE TABLE IF NOT EXISTS vendors (
            id TEXT PRIMARY KEY, name TEXT NOT NULL, city TEXT NOT NULL,
            rating REAL NOT NULL, on_time_rate REAL NOT NULL
@@ -55,11 +66,44 @@ pub fn initialize(connection: &Connection) -> rusqlite::Result<()> {
            actor TEXT NOT NULL, action TEXT NOT NULL, detail_json TEXT NOT NULL, created_at INTEGER NOT NULL
          );",
     )?;
+    ensure_column(
+        connection,
+        "vendors",
+        "account_id",
+        "TEXT REFERENCES accounts(id)",
+    )?;
+    ensure_column(
+        connection,
+        "rfqs",
+        "buyer_account_id",
+        "TEXT REFERENCES accounts(id)",
+    )?;
+    connection.execute_batch(
+        "CREATE UNIQUE INDEX IF NOT EXISTS vendors_account_id ON vendors(account_id) WHERE account_id IS NOT NULL;",
+    )?;
     let count: i64 = connection.query_row("SELECT COUNT(*) FROM rfqs", [], |row| row.get(0))?;
     if count == 0 {
         seed_demo(connection)?;
     }
     Ok(())
+}
+
+fn ensure_column(
+    connection: &Connection,
+    table: &str,
+    column: &str,
+    definition: &str,
+) -> rusqlite::Result<()> {
+    let mut statement = connection.prepare(&format!("PRAGMA table_info({table})"))?;
+    let names = statement.query_map([], |row| row.get::<_, String>(1))?;
+    for name in names {
+        if name? == column {
+            return Ok(());
+        }
+    }
+    connection.execute_batch(&format!(
+        "ALTER TABLE {table} ADD COLUMN {column} {definition}"
+    ))
 }
 
 fn seed_demo(connection: &Connection) -> rusqlite::Result<()> {

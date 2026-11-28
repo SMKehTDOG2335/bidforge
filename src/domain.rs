@@ -281,8 +281,16 @@ pub fn score_bids(
         let scores = Subscores {
             price: 100.0 * (lowest_total as f64) / (total as f64),
             delivery: clamp_score(delivery_score),
-            quality: clamp_score(row.bid.vendor.rating * 20.0),
-            reliability: clamp_score(row.bid.vendor.on_time_rate * 100.0),
+            quality: clamp_score(if row.bid.vendor.rating > 0.0 {
+                row.bid.vendor.rating * 20.0
+            } else {
+                50.0
+            }),
+            reliability: clamp_score(if row.bid.vendor.on_time_rate > 0.0 {
+                row.bid.vendor.on_time_rate * 100.0
+            } else {
+                50.0
+            }),
             terms: clamp_score(
                 (f64::from(row.bid.payment_days) / 45.0 * 70.0)
                     + (f64::from(row.bid.warranty_months) / 24.0 * 30.0),
@@ -535,6 +543,18 @@ mod tests {
             .find(|row| row.bid.vendor.name == "Alpha")
             .unwrap();
         assert_eq!(alpha.scores.as_ref().unwrap().price, 100.0);
+    }
+
+    #[test]
+    fn new_unrated_vendors_receive_a_neutral_quality_and_reliability_score() {
+        let (rfq, items, mut bids) = fixture();
+        bids[0].vendor.rating = 0.0;
+        bids[0].vendor.on_time_rate = 0.0;
+        let rows = score_bids(&rfq, &items, &bids, &rfq.weights, &[]).unwrap();
+        let new_vendor = rows.iter().find(|row| row.bid.id == "b1").unwrap();
+        let scores = new_vendor.scores.as_ref().unwrap();
+        assert_eq!(scores.quality, 50.0);
+        assert_eq!(scores.reliability, 50.0);
     }
 
     #[test]

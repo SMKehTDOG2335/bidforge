@@ -1,17 +1,16 @@
 # BidForge contributor guide
 
 ## Verified project facts
-- The application is a Rust HTTP server with a small static browser client.
-- Domain rules live in `src/domain.rs`; SQLite access and demo data live in `src/store.rs`; HTTP handlers live in `src/web.rs`.
-- `cargo run` starts the app; `cargo test` runs the Rust test targets (currently unit tests).
-- `scripts/package-windows-release.cmd` builds the Windows release archive under ignored `dist/`.
-- `BIDFORGE_HOST` defaults to `127.0.0.1`; `PORT` defaults to `3000`; `BIDFORGE_DB` defaults to `data/bidforge.sqlite3`.
-- Render UAT uses `render.yaml`, persistent SQLite storage, and shared HTTP Basic credentials from `BIDFORGE_UAT_USER` / `BIDFORGE_UAT_PASSWORD`.
-- The in-app buyer/vendor role switch remains a demo selector, not user identity or authorization.
+- BidForge is a Rust/Axum HTTP application with a static HTML, CSS, and JavaScript client and SQLite storage.
+- `src/auth.rs` implements PBKDF2 password hashes and server-side sessions; HTTP authorization and request validation are in `src/web.rs`.
+- Domain scoring and review flags are in `src/domain.rs`; SQLite schema, migrations, seed data, and queries are in `src/store.rs`.
+- `cargo run` starts the app on `127.0.0.1:3000`; `PORT`, `BIDFORGE_HOST`, and `BIDFORGE_DB` configure the port, bind address, and database path.
+- Render's free preview is defined in `render.yaml`, uses generated shared HTTP Basic credentials, and stores its database under `/tmp`; records may reset.
 
 ## Working rules
-- Keep scoring and anomaly detection deterministic and independent from HTTP and storage.
-- Store money as integer paise; validate conversions at input boundaries.
-- Enforce bid deadlines and buyer redaction on the server.
-- Use fictional data only. Do not add real credentials, employer code, or customer data.
-- Avoid dependencies without a concrete need; run `cargo fmt --all -- --check`, `cargo clippy --all-targets -- -D warnings`, and `cargo test --all-targets` before release.
+- Enforce buyer ownership and role authorization on the server; never trust a client-selected role as identity.
+- Keep bid prices private from buyers until the request closes and from other vendors at all times.
+- Keep scoring deterministic and independent from HTTP and storage. Store money in integer paise and validate conversions at input boundaries.
+- Use fictional data only. Never add credentials, employer code, or customer data.
+- Do not describe the UAT app as production-ready or imply free hosting is durable. There is no email verification or account recovery.
+- Before release, run `cargo fmt --all -- --check`, `cargo clippy --all-targets -- -D warnings`, and `cargo test --all-targets`.
