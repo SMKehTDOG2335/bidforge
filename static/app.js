@@ -139,11 +139,14 @@ function rfqRow(rfq, bidCount = 0) {
 }
 
 async function renderDashboard() {
-  const visibleRfqs = state.role === 'vendor' ? state.rfqs.filter((rfq) => rfq.status === 'OPEN') : state.rfqs;
-  const details = await Promise.all(visibleRfqs.map(async (rfq) => {
+  const allDetails = await Promise.all(state.rfqs.map(async (rfq) => {
     try { return await api(`/api/rfqs/${encodeURIComponent(rfq.id)}`); }
     catch { return { rfq, items: [], bids: [] }; }
   }));
+  const details = state.role === 'vendor'
+    ? allDetails.filter((detail) => detail.rfq.status === 'OPEN' || detail.bids?.length)
+    : allDetails;
+  const visibleRfqs = details.map((detail) => detail.rfq);
   const responseCount = details.reduce((sum, detail) => sum + (detail.bids?.length || 0), 0);
   let flags = 0;
   if (state.role === 'buyer') {
@@ -179,11 +182,14 @@ async function renderDashboard() {
 }
 
 async function renderRequests() {
-  const rfqs = state.role === 'vendor' ? state.rfqs.filter((rfq) => rfq.status === 'OPEN') : state.rfqs;
-  const details = await Promise.all(rfqs.map((rfq) => api(`/api/rfqs/${encodeURIComponent(rfq.id)}`).catch(() => ({ rfq, bids: [] }))));
+  const allDetails = await Promise.all(state.rfqs.map((rfq) => api(`/api/rfqs/${encodeURIComponent(rfq.id)}`).catch(() => ({ rfq, bids: [] }))));
+  const details = state.role === 'vendor'
+    ? allDetails.filter((detail) => detail.rfq.status === 'OPEN' || detail.bids?.length)
+    : allDetails;
+  const rfqs = details.map((detail) => detail.rfq);
   const rows = rfqs.map((rfq) => rfqRow(rfq, details.find((detail) => detail.rfq.id === rfq.id)?.bids?.length || 0)).join('');
   const createAction = state.role === 'buyer' ? '<button class="btn small" data-action="create-rfq">Publish a request</button>' : '';
-  appRoot.innerHTML = `${pageHeading(state.role === 'buyer' ? 'Your sourcing' : 'Marketplace', state.role === 'buyer' ? 'Requests' : 'Open requests', state.role === 'buyer' ? 'Track your requirements from publication through award.' : 'Requests currently accepting sealed bids.', createAction)}
+  appRoot.innerHTML = `${pageHeading(state.role === 'buyer' ? 'Your sourcing' : 'Marketplace', state.role === 'buyer' ? 'Requests' : 'Opportunities & my bids', state.role === 'buyer' ? 'Track your requirements from publication through award.' : 'Browse open opportunities and revisit requests you bid on.', createAction)}
     <section class="panel"><div class="panel-header"><div><h2 class="panel-title">${rfqs.length} ${rfqs.length === 1 ? 'request' : 'requests'}</h2><p class="panel-subtitle">All values in this workspace are fictional demo data.</p></div></div>
       ${rfqs.length ? `<div class="table-wrap"><table class="data-table"><thead><tr><th>Request</th><th>Category</th><th>Status</th><th>Responses</th><th>Budget</th><th>Closes in</th></tr></thead><tbody>${rows}</tbody></table></div>` : `<div class="empty-state"><div><div class="empty-icon">▤</div><strong>No requests are open yet</strong><p>Buyer requests will appear here when they publish one.</p></div></div>`}
     </section>`;
@@ -272,7 +278,7 @@ function renderBidForm(rfq, items, bids) {
 }
 
 function renderDetailActivity(events) {
-  return `<div class="detail-toolbar"><h2>Request activity</h2><span class="muted">Audit trail</span></div><section class="panel"><div class="activity-list">${events.length ? events.map((event) => `<div class="audit-line"><div class="audit-dot">${event.action === 'AWARDED' ? '✓' : '•'}</div><div class="audit-copy"><strong>${esc(event.action.replaceAll('_', ' '))}</strong><p>${esc(event.actor)}</p><small>${dateTime(event.created_at)}</small></div></div>`).join('') : '<div class="empty-state"><div><strong>No activity recorded</strong></div></div>'}</div></section>`;
+  return `<div class="detail-toolbar"><h2>Request activity</h2><span class="muted">Audit trail</span></div><section class="panel"><div class="activity-list">${events.length ? events.map((event) => `<div class="audit-line"><div class="audit-dot">${event.action === 'AWARDED' ? '✓' : '•'}</div><div class="audit-copy"><strong>${esc(event.action.replaceAll('_', ' '))}</strong><p>${esc(event.actor)}</p>${event.detail?.decision_note ? `<p class="award-feedback"><strong>Buyer feedback:</strong> ${esc(event.detail.decision_note)}</p>` : ''}<small>${dateTime(event.created_at)}</small></div></div>`).join('') : '<div class="empty-state"><div><strong>No activity recorded</strong></div></div>'}</div></section>`;
 }
 
 function renderEvaluation() {
@@ -420,8 +426,14 @@ async function awardBid(bidId) {
     confirmVendor = window.prompt(`This bid has a critical quote check. Type the vendor name exactly to confirm: ${row.bid.vendor.name}`);
     if (confirmVendor === null) return;
   }
+  const decisionNote = window.prompt('Share a brief award rationale with participating vendors (10–500 characters):');
+  if (decisionNote === null) return;
+  if (decisionNote.trim().length < 10 || decisionNote.trim().length > 500) {
+    toast('Award rationale must be 10 to 500 characters.', true);
+    return;
+  }
   try {
-    await api(`/api/rfqs/${encodeURIComponent(state.selectedId)}/award`, { method: 'POST', body: JSON.stringify({ bid_id: bidId, confirm_vendor: confirmVendor }) });
+    await api(`/api/rfqs/${encodeURIComponent(state.selectedId)}/award`, { method: 'POST', body: JSON.stringify({ bid_id: bidId, confirm_vendor: confirmVendor, decision_note: decisionNote.trim() }) });
     await refreshBootstrap();
     await openRfq(state.selectedId, 'evaluation');
     toast(`Award recorded for ${row.bid.vendor.name}.`);

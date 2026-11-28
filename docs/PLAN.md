@@ -26,7 +26,7 @@ Small businesses that routinely source goods can struggle to coordinate supplier
 - No email verification, password reset, MFA, organization administration, or formal identity verification.
 - The database has no multi-tenant organization model or durable managed database deployment. Free Render storage is temporary and may reset.
 - No payments, contract signing, logistics, external supplier catalog, or end-customer portal.
-- No RFQ invitations, saved catalogs, repeat-order templates, or post-award supplier feedback; validate these needs with buyers and vendors before choosing the next product slice.
+- No RFQ invitations, saved catalogs, repeat-order templates, or private vendor-specific follow-up; the shared award rationale is only a first step. Validate these needs with buyers and vendors before choosing the next product slice.
 - Rate limiting and a robust account abuse/recovery process are not implemented.
 - Browser end-to-end testing and a new release of this marketplace branch remain outstanding.
 

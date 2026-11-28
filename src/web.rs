@@ -243,13 +243,26 @@ fn list_bids_for_viewer(rfq: &Rfq, bids: &[Bid], user: &Account) -> Vec<Value> {
     bids.iter().map(|bid| json!(bid)).collect()
 }
 
-fn list_events_for_viewer(events: Vec<Value>, user: &Account) -> Vec<Value> {
+fn list_events_for_viewer(events: Vec<Value>, user: &Account, is_participant: bool) -> Vec<Value> {
     if user.role == "vendor" {
         return events
             .into_iter()
-            .map(|mut event| {
-                event["detail"] = Value::Null;
-                event
+            .map(|event| {
+                let public_detail = if is_participant && event["action"] == "AWARDED" {
+                    event["detail"]
+                        .get("decision_note")
+                        .filter(|note| note.is_string())
+                        .map(|note| json!({"decision_note": note}))
+                        .unwrap_or(Value::Null)
+                } else {
+                    Value::Null
+                };
+                json!({
+                    "actor": event["actor"],
+                    "action": event["action"],
+                    "detail": public_detail,
+                    "created_at": event["created_at"]
+                })
             })
             .collect();
     }
@@ -703,7 +716,11 @@ async fn rfq_detail(
         Ok(value) => value,
         Err(_) => return error(StatusCode::INTERNAL_SERVER_ERROR, "Could not load activity"),
     };
-    Json(json!({"rfq": rfq, "items": items, "bids": list_bids_for_viewer(&rfq, &bids, &user), "events": list_events_for_viewer(events, &user), "can_manage": owns_rfq(&connection, &id, &user)})).into_response()
+    let is_participant = user
+        .vendor_id
+        .as_deref()
+        .is_some_and(|vendor_id| bids.iter().any(|bid| bid.vendor.id == vendor_id));
+    Json(json!({"rfq": rfq, "items": items, "bids": list_bids_for_viewer(&rfq, &bids, &user), "events": list_events_for_viewer(events, &user, is_participant), "can_manage": owns_rfq(&connection, &id, &user)})).into_response()
 }
 
 async fn rfq_bids(
@@ -1132,6 +1149,7 @@ async fn submit_bid(
 struct AwardPayload {
     bid_id: String,
     confirm_vendor: Option<String>,
+    decision_note: String,
 }
 
 async fn award(
@@ -1154,6 +1172,12 @@ async fn award(
         }
         Err(response) => return response,
     };
+    if !nonempty_text(&payload.decision_note, 10, 500) {
+        return error(
+            StatusCode::BAD_REQUEST,
+            "Add an award rationale of 10 to 500 characters for participating vendors",
+        );
+    }
     if !owns_rfq(&connection, &id, &user) {
         return error(StatusCode::NOT_FOUND, "Request not found");
     }
@@ -1202,7 +1226,7 @@ async fn award(
     if critical && payload.confirm_vendor.as_deref() != Some(selected.bid.vendor.name.as_str()) {
         return (StatusCode::CONFLICT, Json(json!({"error":"This bid has a critical check. Confirm the vendor name to proceed.","confirmation_required":true,"vendor_name":selected.bid.vendor.name}))).into_response();
     }
-    let snapshot = json!({"bid_id":selected.bid.id,"vendor":selected.bid.vendor.name,"score":selected.score,"total_paise":selected.total_paise,"scores":selected.scores,"anomalies":anomalies.iter().filter(|flag| flag.bid_id == payload.bid_id).collect::<Vec<_>>()});
+    let snapshot = json!({"bid_id":selected.bid.id,"vendor":selected.bid.vendor.name,"score":selected.score,"total_paise":selected.total_paise,"scores":selected.scores,"decision_note":payload.decision_note.trim(),"anomalies":anomalies.iter().filter(|flag| flag.bid_id == payload.bid_id).collect::<Vec<_>>()});
     let transaction = match connection.unchecked_transaction() {
         Ok(transaction) => transaction,
         Err(_) => {
@@ -1422,6 +1446,7 @@ mod tests {
         let other_buyer = register_account(&app, "buyer", 2).await;
         let vendor_one = register_account(&app, "vendor", 3).await;
         let vendor_two = register_account(&app, "vendor", 4).await;
+        let nonparticipant_vendor = register_account(&app, "vendor", 5).await;
 
         let created = response_json(
             call(
@@ -1523,12 +1548,22 @@ mod tests {
         )
         .await;
         let winner_id = evaluation["ranking"][0]["bid"]["id"].as_str().unwrap();
+        let invalid_award = call(
+            &app,
+            Method::POST,
+            &format!("/api/rfqs/{rfq_id}/award"),
+            Some(&buyer),
+            json!({"bid_id":winner_id,"decision_note":"Too short"}),
+        )
+        .await;
+        assert_eq!(invalid_award.status(), StatusCode::BAD_REQUEST);
+
         let awarded = call(
             &app,
             Method::POST,
             &format!("/api/rfqs/{rfq_id}/award"),
             Some(&buyer),
-            json!({"bid_id":winner_id}),
+            json!({"bid_id":winner_id,"decision_note":"Selected for best overall value and delivery fit."}),
         )
         .await;
         assert_eq!(awarded.status(), StatusCode::OK);
@@ -1546,7 +1581,34 @@ mod tests {
         )
         .await;
         assert!(vendor_awarded_detail.to_string().contains("AWARDED"));
+        assert!(
+            vendor_awarded_detail
+                .to_string()
+                .contains("best overall value and delivery fit")
+        );
         assert!(!vendor_awarded_detail.to_string().contains("total_paise"));
+        assert_eq!(vendor_awarded_detail["bids"].as_array().unwrap().len(), 1);
+        assert_eq!(
+            vendor_awarded_detail["bids"][0]["vendor"]["name"],
+            "Company 3"
+        );
+
+        let nonparticipant_detail = response_json(
+            call(
+                &app,
+                Method::GET,
+                &format!("/api/rfqs/{rfq_id}"),
+                Some(&nonparticipant_vendor),
+                Value::Null,
+            )
+            .await,
+        )
+        .await;
+        assert!(
+            !nonparticipant_detail
+                .to_string()
+                .contains("best overall value and delivery fit")
+        );
 
         let buyer_awarded_detail = response_json(
             call(

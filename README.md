@@ -12,7 +12,7 @@ BidForge gives a business a shared, structured path from a purchasing need to a 
 1. A buyer registers, describes the requirement, adds priced line items, sets budget, delivery expectations, and a closing window, then publishes it.
 2. Vendors register independently, browse open requests, and submit or update their offer before the close. Only that vendor can inspect its own price while offers are sealed.
 3. The buyer sees that a bid arrived but not its unit prices or totals until closing. The buyer who owns the request can close it, inspect the ranked comparison and review flags, then record an award.
-4. The app keeps an audit trail for key sourcing actions.
+4. The buyer records a short award rationale that vendors who bid can read after the decision; sensitive award price details remain private to vendors. The app keeps an audit trail for key sourcing actions.
 
 The score is a decision aid, not an automatic purchasing decision. Price, delivery, supplier history, and terms are scored using the published request weights. Outliers, budget overruns, delivery misses, GST mismatches, and similar offers can be flagged for human review. A similar-bid flag is not proof of collusion.
 
@@ -22,7 +22,7 @@ The initial customer hypothesis is repeat, line-item sourcing for small business
 
 ## Current scope and limitations
 
-This is an MVP/UAT application, not a production procurement system. Accounts are local to one SQLite database; there is no email verification, password recovery, MFA, organization or tenant administration, payment, contract signing, shipping, or customer portal. The first registered account is not identity-verified. Keep all data fictional. Free Render hosting uses an ephemeral filesystem, can sleep, and can reset stored data. Do not rely on it for durable records.
+This is an MVP/UAT application, not a production procurement system. Accounts are local to one SQLite database; there is no email verification, password recovery, MFA, organization or tenant administration, payment, contract signing, shipping, or customer portal. Award rationale is shared with participants; private, vendor-specific coaching is not available. The first registered account is not identity-verified. Keep all data fictional. Free Render hosting uses an ephemeral filesystem, can sleep, and can reset stored data. Do not rely on it for durable records.
 
 The public `main` branch and its existing v0.1.0 release represent the earlier fictional-data demo with a buyer/vendor demo selector. The authenticated marketplace workflow is currently being built on `codex/multiplayer-mvp`; the main-branch live UAT and release do not include that work until it is reviewed and released.
 
