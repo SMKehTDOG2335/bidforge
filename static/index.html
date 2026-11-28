@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#101d2d" />
+    <meta name="description" content="BidForge makes vendor selection easier to explain and audit." />
+    <title>BidForge — Procurement, clearly</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/static/app.css" />
+    <script src="/static/app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Main navigation">
+        <a class="brand" href="/" aria-label="BidForge home">
+          <span class="brand-mark" aria-hidden="true">B</span>
+          <span><strong>bidforge</strong><small>procurement, clearly</small></span>
+        </a>
+        <div class="nav-label">Workspace</div>
+        <nav class="side-nav">
+          <button class="nav-item active" data-view="dashboard"><span class="nav-icon">⌂</span>Overview</button>
+          <button class="nav-item" data-view="requests"><span class="nav-icon">▤</span>Requests</button>
+          <button class="nav-item" data-view="vendors"><span class="nav-icon">◉</span>Vendors</button>
+          <button class="nav-item" data-view="activity"><span class="nav-icon">◷</span>Activity</button>
+        </nav>
+        <div class="sidebar-spacer"></div>
+        <div class="side-note"><span class="status-dot"></span><div><strong>Demo workspace</strong><small>All records are fictional</small></div></div>
+        <div class="sidebar-footer">A clearer way to choose.</div>
+      </aside>
+
+      <div class="main-column">
+        <header class="topbar">
+          <div class="mobile-brand"><span class="brand-mark">B</span><strong>bidforge</strong></div>
+          <div class="breadcrumb"><span>Workspace</span><b>/</b><strong id="breadcrumb-current">Overview</strong></div>
+          <div class="topbar-tools">
+            <span class="demo-pill"><i></i>Demo mode</span>
+            <label class="sr-only" for="role-picker">Demo role</label>
+            <select id="role-picker" class="role-select" aria-label="Switch demo role">
+              <option value="buyer">Buyer view</option>
+              <option value="vendor">Vendor view</option>
+            </select>
+            <label class="sr-only" for="vendor-picker">Demo vendor</label>
+            <select id="vendor-picker" class="role-select vendor-select" aria-label="Choose demo vendor" hidden></select>
+          </div>
+        </header>
+
+        <main id="app" tabindex="-1" aria-live="polite" aria-busy="true">
+          <div class="page-loading"><span class="loader"></span><span>Preparing your workspace…</span></div>
+        </main>
+        <div id="toast" class="toast" role="status" aria-live="polite"></div>
+        <footer class="page-footer"><span>BidForge</span><span>Explainable procurement for better decisions.</span></footer>
+      </div>
+    </div>
+  </body>
+</html>
