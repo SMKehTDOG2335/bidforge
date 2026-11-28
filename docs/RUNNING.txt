@@ -1,0 +1,21 @@
+BidForge 0.1.0 - Windows x64
+
+1. Extract every file in this archive to a folder you can write to.
+2. Open PowerShell in that folder and run: .\bidforge.exe
+3. Wait for "BidForge listening on http://127.0.0.1:3000".
+4. Open http://127.0.0.1:3000 in your browser.
+5. Press Ctrl+C in the PowerShell window to stop BidForge.
+
+The app stores fictional demo data in .\data\bidforge.sqlite3 relative to the
+working directory. Keep the PowerShell window open while using the app.
+
+This is a demo, not production software. The buyer/vendor switch is not
+authentication. Keep the default loopback address and do not use real,
+confidential, or customer procurement data.
+
+THIRD-PARTY-NOTICES.md lists the Rust dependencies bundled in the executable
+and their declared license expressions.
+
+Source and updates: https://github.com/SMKehTDOG2335/bidforge
+License: see LICENSE in this archive. Third-party dependencies retain their
+own licenses; see THIRD-PARTY-NOTICES.md.

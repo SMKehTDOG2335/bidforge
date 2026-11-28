@@ -20,7 +20,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .ok()
         .and_then(|value| value.parse::<u16>().ok())
         .unwrap_or(3000);
-    let address = format!("0.0.0.0:{port}");
+    let host = std::env::var("BIDFORGE_HOST").unwrap_or_else(|_| "127.0.0.1".into());
+    let address = format!("{host}:{port}");
     let listener = tokio::net::TcpListener::bind(&address).await?;
     println!("BidForge listening on http://{address}");
     axum::serve(listener, app).await?;
