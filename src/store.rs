@@ -116,7 +116,7 @@ fn seed_demo(connection: &Connection) -> rusqlite::Result<()> {
             now - 5400,
         ),
         ("b12", "v2", 12, 15, 12, 60000, 2000, 18, 18, now - 7200),
-        ("b13", "v3", 10, 30, 18, 66000, 2300, 18, 18, now - 3600),
+        ("b13", "v3", 10, 30, 18, 69000, 2200, 18, 18, now - 3600),
         ("b14", "v4", 7, 0, 12, 42000, 1500, 18, 18, now - 9000),
     ];
     for (
@@ -297,5 +297,18 @@ mod tests {
         assert!(open.closes_at > now_unix());
         assert_eq!(vendors(&connection).unwrap().len(), 4);
         assert_eq!(bids_for(&connection, &open.id).unwrap().len(), 2);
+        let closed = rfqs.iter().find(|rfq| rfq.status == "CLOSED").unwrap();
+        let flags = crate::domain::detect_anomalies(
+            closed,
+            &items_for(&connection, &closed.id).unwrap(),
+            &bids_for(&connection, &closed.id).unwrap(),
+        );
+        assert_eq!(
+            flags
+                .iter()
+                .filter(|flag| flag.code == "COLLUSION_SUSPECT")
+                .count(),
+            2
+        );
     }
 }

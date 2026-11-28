@@ -10,8 +10,8 @@ Repository owner requested: **SMR360**
 |---|---|---|
 | Understand | The supplied BidForge kit was treated as product reference. The open workspace repository had no commits or remotes; the new project was started in a separate repository. | Complete |
 | Plan | [PLAN.md](PLAN.md) records the problem, first product slice, implementation choices, and later work. | Complete |
-| Build | Native Rust scoring, SQLite demo storage, Axum HTTP routes, and a static browser UI are implemented. | Complete |
-| Test | Formatting, all 11 unit tests, and Clippy passed locally. A live local server started. Browser UI navigation was attempted but the browser environment could not reach the host loopback port. | Complete with UI limitation |
+| Build | Native Rust scoring, SQLite demo storage, Axum HTTP routes, and a static browser UI are implemented. The closed demo RFQ includes a planted similar-bid case that triggers a buyer confirmation before award. | Complete |
+| Test | Formatting, all 13 unit tests, and Clippy passed locally. Tests cover sealed-bid redaction, scoring, similarity thresholds, award-critical flags, and fictional seed data. Browser UI navigation was attempted but the browser environment could not reach the host loopback port. | Complete with UI limitation |
 | Review | Read-only final review of the diff found and fixed non-atomic close/award audit writes and silent scoring-weight fallback. Final diff was reviewed after fixes. | Complete |
 | Document | README, this evidence pack, AGENTS.md, plan, and architecture notes describe actual code and setup. | Complete |
 | Ship | Runnable locally using `cargo run`. No public GitHub repository or hosted URL exists yet. GitHub CLI authentication is invalid, blocking repository creation and push. | Local release ready; public ship blocked |
@@ -22,13 +22,14 @@ Repository owner requested: **SMR360**
 - **Coding assistant:** Codex, GPT-6.
 - **Application model:** None. The app makes no LLM or external API calls; scoring and quote checks are deterministic Rust code.
 - **Tools:** local shell and Git, Rust/Cargo, the six requested skill instructions, GitHub repository read access, and agent-browser for attempted local UI inspection.
-- **Reference:** [Rust Anything](https://github.com/erkamyaman/rust-anything) demonstrates behavior-parity tests for Rust migrations. BidForge uses regression tests for scoring and bid redaction; it did not install or run that tool because there was no pre-existing implementation to port.
+- **Reference:** The supplied BidForge prep kit defines the procurement problem and scoring behavior. This build implements sealed bids, explainable scoring, outlier/tax/delivery checks, similar-bid warnings, and award confirmation. Quote-text AI import is deferred until a model provider and safe review/data flow are chosen.
+- [Rust Anything](https://github.com/erkamyaman/rust-anything) demonstrates behavior-parity tests for Rust migrations. BidForge uses regression tests for scoring, anomaly thresholds, and bid redaction; it did not install or run that tool because there was no pre-existing implementation to port.
 - **Privacy:** seed vendors, requests, and quotes are fictional; no credentials are stored in the repository.
 
 ## Verified results
 
 - `cargo fmt --all -- --check` - passed.
-- `cargo test --all-targets` - passed: 11 passed, 0 failed; binary target had 0 tests.
+- `cargo test --all-targets` - passed: 13 passed, 0 failed; binary target had 0 tests.
 - `cargo clippy --all-targets -- -D warnings` - passed.
 - `cargo run` - built and reported listening on `0.0.0.0:3217`.
 - `agent-browser --session bidforge-00979f0d5a87 open http://127.0.0.1:3217` - could not complete; browser navigation timed out when reaching the local host. No UI walkthrough is claimed.

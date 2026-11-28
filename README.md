@@ -31,7 +31,7 @@ The GitHub Actions workflow runs the same checks for pushes and pull requests.
 - Buyer dashboard, request list, fictional vendors, and audit activity.
 - Vendor quote submission and editing while a request is open.
 - Server-side bid redaction until the request is closed.
-- Deterministic weighted scoring, outlier/tax/delivery flags, and a plain-language winner explanation.
+- Deterministic weighted scoring, outlier/tax/delivery flags, suspicious near-identical bid warnings, and a plain-language winner explanation.
 - Live price-weight adjustment and ranking refresh.
 - Award action with audit snapshot and a print-friendly browser view.
 
@@ -39,7 +39,7 @@ All examples use fictional names, values, and IDs. No API keys or external model
 
 ## How scoring works
 
-Each criterion produces a score from 0 to 100: relative gross price, delivery against the requested lead time, vendor rating, on-time history, and offered payment/warranty terms. Buyer weights must total 100. A complete bid above 125% of budget is disqualified; a bid below 65% of the median is held for review. GST mismatch, delivery misses, budget overruns, and price outliers are surfaced as separate checks. These checks assist review; the buyer remains responsible for the award.
+Each criterion produces a score from 0 to 100: relative gross price, delivery against the requested lead time, vendor rating, on-time history, and offered payment/warranty terms. Buyer weights must total 100. A complete bid above 125% of budget is disqualified; a bid below 65% of the median is held for review. GST mismatch, delivery misses, budget overruns, price outliers, and close totals with at least 80% identical line prices are surfaced as separate checks. A similar-bid warning is a review signal, not proof of collusion. A critical check requires explicit vendor-name confirmation before award.
 
 Money is stored as integer paise. The scoring rules are pure functions in `src/domain.rs`; SQLite and HTTP code call those rules without changing them.
 

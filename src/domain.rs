@@ -331,7 +331,7 @@ pub fn detect_anomalies(rfq: &Rfq, items: &[Item], bids: &[Bid]) -> Vec<Anomaly>
     }
     let midpoint = median(totals.iter().map(|(_, total)| *total).collect());
     let mut anomalies = Vec::new();
-    for (bid, total) in totals {
+    for (bid, total) in &totals {
         let mut add = |code: &str, severity: &str, message: &str| {
             anomalies.push(Anomaly {
                 code: code.into(),
@@ -341,10 +341,10 @@ pub fn detect_anomalies(rfq: &Rfq, items: &[Item], bids: &[Bid]) -> Vec<Anomaly>
                 message: message.into(),
             })
         };
-        if i128::from(total) * 100 < i128::from(midpoint) * 70 {
+        if i128::from(*total) * 100 < i128::from(midpoint) * 70 {
             add(
                 "LOW_OUTLIER",
-                if i128::from(total) * 100 < i128::from(midpoint) * 65 {
+                if i128::from(*total) * 100 < i128::from(midpoint) * 65 {
                     "CRITICAL"
                 } else {
                     "WARN"
@@ -352,10 +352,10 @@ pub fn detect_anomalies(rfq: &Rfq, items: &[Item], bids: &[Bid]) -> Vec<Anomaly>
                 "Quote is far below the median; confirm scope and pricing.",
             );
         }
-        if i128::from(total) * 100 > i128::from(midpoint) * 140 {
+        if i128::from(*total) * 100 > i128::from(midpoint) * 140 {
             add("HIGH_OUTLIER", "INFO", "Quote is far above the median.");
         }
-        if total > rfq.budget_paise {
+        if *total > rfq.budget_paise {
             add("OVER_BUDGET", "WARN", "Quote exceeds the request budget.");
         }
         if bid.delivery_days > rfq.delivery_days {
@@ -379,6 +379,43 @@ pub fn detect_anomalies(rfq: &Rfq, items: &[Item], bids: &[Bid]) -> Vec<Anomaly>
                 "CRITICAL",
                 "A line uses a GST rate that differs from the request.",
             );
+        }
+    }
+    for left_index in 0..totals.len() {
+        for right_index in (left_index + 1)..totals.len() {
+            let (left, left_total) = &totals[left_index];
+            let (right, right_total) = &totals[right_index];
+            let lower_total = (*left_total).min(*right_total);
+            if (i128::from(*left_total) - i128::from(*right_total)).abs() * 10_000
+                > i128::from(lower_total) * 50
+            {
+                continue;
+            }
+            let right_prices: std::collections::HashMap<&str, i64> = right
+                .lines
+                .iter()
+                .map(|line| (line.item_id.as_str(), line.unit_price_paise))
+                .collect();
+            let matching_lines = left
+                .lines
+                .iter()
+                .filter(|line| {
+                    right_prices.get(line.item_id.as_str()) == Some(&line.unit_price_paise)
+                })
+                .count();
+            if matching_lines * 100 < left.lines.len() * 80 {
+                continue;
+            }
+            let message = "Similar totals and matching unit prices on most lines merit review; this is not proof of collusion.";
+            for bid in [left, right] {
+                anomalies.push(Anomaly {
+                    code: "COLLUSION_SUSPECT".into(),
+                    severity: "CRITICAL".into(),
+                    vendor: bid.vendor.name.clone(),
+                    bid_id: bid.id.clone(),
+                    message: message.into(),
+                });
+            }
         }
     }
     anomalies
@@ -525,6 +562,72 @@ mod tests {
         assert!(flags.iter().any(|flag| flag.code == "GST_MISMATCH"
             && flag.severity == "CRITICAL"
             && flag.vendor == "Beta"));
+    }
+
+    #[test]
+    fn similar_totals_with_identical_prices_on_eighty_percent_of_lines_are_flagged() {
+        let (rfq, mut items, mut bids) = fixture();
+        for index in 2..=5 {
+            let item_id = format!("i{index}");
+            items.push(Item {
+                id: item_id.clone(),
+                product: format!("Product {index}"),
+                quantity: 1,
+                unit: "each".into(),
+                expected_gst: 18,
+            });
+            for bid in &mut bids {
+                bid.lines.push(BidLine {
+                    item_id: item_id.clone(),
+                    unit_price_paise: 100,
+                    gst_percent: 18,
+                });
+            }
+        }
+        bids[1].lines[0].unit_price_paise = bids[0].lines[0].unit_price_paise;
+        bids[1].lines[0].gst_percent = bids[0].lines[0].gst_percent;
+        bids[1].lines[4].unit_price_paise = 101;
+
+        let flags = detect_anomalies(&rfq, &items, &bids);
+        let collusion_flags: Vec<_> = flags
+            .iter()
+            .filter(|flag| flag.code == "COLLUSION_SUSPECT")
+            .collect();
+        assert_eq!(collusion_flags.len(), 2);
+        assert!(
+            collusion_flags
+                .iter()
+                .all(|flag| flag.severity == "CRITICAL")
+        );
+    }
+
+    #[test]
+    fn similar_totals_with_fewer_than_eighty_percent_matching_lines_are_not_flagged() {
+        let (rfq, mut items, mut bids) = fixture();
+        for index in 2..=5 {
+            let item_id = format!("i{index}");
+            items.push(Item {
+                id: item_id.clone(),
+                product: format!("Product {index}"),
+                quantity: 1,
+                unit: "each".into(),
+                expected_gst: 18,
+            });
+            for bid in &mut bids {
+                bid.lines.push(BidLine {
+                    item_id: item_id.clone(),
+                    unit_price_paise: 100,
+                    gst_percent: 18,
+                });
+            }
+        }
+        bids[1].lines[0].unit_price_paise = bids[0].lines[0].unit_price_paise;
+        bids[1].lines[0].gst_percent = bids[0].lines[0].gst_percent;
+        bids[1].lines[3].unit_price_paise = 101;
+        bids[1].lines[4].unit_price_paise = 101;
+
+        let flags = detect_anomalies(&rfq, &items, &bids);
+        assert!(flags.iter().all(|flag| flag.code != "COLLUSION_SUSPECT"));
     }
 
     #[test]
