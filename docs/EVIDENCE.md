@@ -14,8 +14,8 @@ Repository owner: **SMKehTDOG2335**
 | Test | Formatting, all 13 unit tests, and Clippy passed locally. Tests cover sealed-bid redaction, scoring, similarity thresholds, award-critical flags, and fictional seed data. Browser UI navigation was attempted but the browser environment could not reach the host loopback port. | Complete with UI limitation |
 | Review | Read-only final review of the diff found and fixed non-atomic close/award audit writes and silent scoring-weight fallback. Final diff was reviewed after fixes. | Complete |
 | Document | README, this evidence pack, AGENTS.md, plan, and architecture notes describe actual code and setup. | Complete |
-| Ship | Runnable locally using `cargo run`. No public GitHub repository or hosted URL exists yet. GitHub CLI authentication is invalid, blocking repository creation and push. | Local release ready; public ship blocked |
-| Automate | `.github/workflows/ci.yml` runs formatting, Clippy, and tests on pushes and pull requests. It has not run remotely. | Configured; remote run pending |
+| Ship | Public repository [SMKehTDOG2335/bidforge](https://github.com/SMKehTDOG2335/bidforge) is created and `main` is pushed. GitHub reports visibility `PUBLIC`; Issues are enabled. The app is runnable locally using `cargo run`; no hosted app URL is configured. | Complete |
+| Automate | `.github/workflows/ci.yml` runs formatting, Clippy, and tests on pushes and pull requests. GitHub Actions run 46141214758 was in progress after the initial push. | Configured; remote run pending |
 
 ## Capabilities and models used
 
@@ -37,9 +37,8 @@ Repository owner: **SMKehTDOG2335**
 ## Submission status
 
 - [x] Runnable local release with setup instructions
-- [x] Source code, AGENTS.md, tests, and local commit history
-- [ ] Public GitHub repository created and pushed
-- [ ] Public live project URL (local runnable release supplied instead)
+- [x] Source code, AGENTS.md, tests, and commit history available in the public repository
+- [x] [Public GitHub repository created and pushed](https://github.com/SMKehTDOG2335/bidforge)
 - [ ] Remote CI run confirmed
 
-Public repository creation and push require valid GitHub CLI authentication for **SMKehTDOG2335**.
+The GitHub repository is public and GitHub Issues are enabled. The configured GitHub Actions run still needs a completed result.

@@ -2,6 +2,8 @@
 
 **Sealed bids. Clear decisions.** BidForge is a small procurement demo that keeps vendor prices hidden until a request closes, ranks eligible quotes with visible scoring rules, and records awards in an audit trail.
 
+Public repository: [github.com/SMKehTDOG2335/bidforge](https://github.com/SMKehTDOG2335/bidforge).
+
 This repository is an original Rust implementation informed by the BidForge workshop kit and by the behavior-first testing idea in [Rust Anything](https://github.com/erkamyaman/rust-anything). It does not contain the kit's stack or its source files.
 
 ## Run locally
