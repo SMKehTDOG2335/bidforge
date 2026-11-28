@@ -15,7 +15,7 @@ Repository owner: **SMKehTDOG2335**
 | Review | Final diff review covered the loopback default, release instructions, issue forms, packaging script, and security/contribution policies. Prior review also fixed non-atomic close/award writes and silent scoring-weight fallback. | Complete |
 | Document | README, changelog, release notes, run instructions, security/contribution policies, this evidence pack, AGENTS.md, plan, and architecture notes describe actual behavior and limitations. | Complete |
 | Ship | Public repository [SMKehTDOG2335/bidforge](https://github.com/SMKehTDOG2335/bidforge) has the source and history. The Windows x64 executable archive is packaged locally; the GitHub release will be published after this change passes CI. No hosted app URL is configured. | In progress |
-| Automate | `.github/workflows/ci.yml` runs formatting, Clippy, and tests on pushes and pull requests. It uses `actions/checkout@v7`; the workflow result for this documentation update will be recorded after it runs. | Configured; verification pending |
+| Automate | `.github/workflows/ci.yml` runs formatting, Clippy, and tests on pushes and pull requests. [GitHub Actions run 46142891177](https://github.com/SMKehTDOG2335/bidforge/actions/runs/46142891177) passed on commit `bec73fd` with `actions/checkout@v7`. | Complete |
 
 ## Capabilities and models used
 
@@ -44,6 +44,6 @@ Repository owner: **SMKehTDOG2335**
 - [x] [Public GitHub repository created and pushed](https://github.com/SMKehTDOG2335/bidforge)
 - [x] [Codex evidence pack](https://github.com/SMKehTDOG2335/bidforge/blob/main/docs/EVIDENCE.md)
 - [ ] Runnable Windows x64 release published
-- [ ] Remote CI run confirmed for this update
+- [x] [Remote CI run 46142891177](https://github.com/SMKehTDOG2335/bidforge/actions/runs/46142891177) passed
 
 The GitHub repository is public and GitHub Issues are enabled. See the linked release and Actions run history for current artifacts and check results.
