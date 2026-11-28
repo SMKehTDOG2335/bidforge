@@ -11,9 +11,9 @@ The app creates `data/bidforge.sqlite3` under its working directory and seeds fi
 
 ## Render UAT deployment
 
-The root [render.yaml](../render.yaml) defines a Singapore web service, persistent SQLite disk, health check, and generated HTTP Basic credentials. Connect this repository to Render as a Blueprint and apply the blueprint. Render will generate the UAT username and password; retrieve them from the service environment settings and share them only with UAT participants. The browser will prompt for those credentials. The service still uses fictional seed data and its buyer/vendor role switch is a demo control: this gate is for a limited UAT, not production identity or tenant isolation. Do not enter customer or confidential procurement data.
+The root [render.yaml](../render.yaml) defines a free Singapore web service, health check, and generated HTTP Basic credentials. Connect this repository to Render as a Blueprint and apply the blueprint. Render will generate the UAT username and password; retrieve them from the service environment settings and share them only with UAT participants. The browser will prompt for those credentials. The service still uses fictional seed data and its buyer/vendor role switch is a demo control: this gate is for a limited UAT, not production identity or tenant isolation. Do not enter customer or confidential procurement data.
 
-The persistent disk requires a paid Render web service plan. Check Render's current pricing before applying the Blueprint.
+This free setup stores SQLite under `/tmp`, so its data can reset when the service sleeps, restarts, or redeploys. Render's free web services spin down after inactivity and use an ephemeral filesystem. Keep UAT records disposable. There is no paid disk or always-on service in this Blueprint.
 
 ## Rebuild the release archive
 

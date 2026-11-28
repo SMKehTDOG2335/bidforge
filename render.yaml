@@ -2,20 +2,16 @@ services:
   - type: web
     name: bidforge-uat
     runtime: rust
-    plan: starter
+    plan: free
     region: singapore
     buildCommand: cargo build --release
     startCommand: ./target/release/bidforge
     healthCheckPath: /healthz
-    disk:
-      name: bidforge-data
-      mountPath: /var/data
-      sizeGB: 1
     envVars:
       - key: BIDFORGE_HOST
         value: 0.0.0.0
       - key: BIDFORGE_DB
-        value: /var/data/bidforge.sqlite3
+        value: /tmp/bidforge.sqlite3
       - key: BIDFORGE_UAT_MODE
         value: "true"
       - key: BIDFORGE_UAT_USER
