@@ -14,7 +14,7 @@ Repository owner: **SMKehTDOG2335**
 | Test | Formatting, all 13 unit tests, and Clippy passed locally. The optimized Windows executable starts on loopback; the packaged archive contents and SHA-256 were verified. Browser UI navigation could not reach the local host from the browser environment. | Complete with UI limitation |
 | Review | Final diff review covered the loopback default, release instructions, issue forms, packaging script, and security/contribution policies. Prior review also fixed non-atomic close/award writes and silent scoring-weight fallback. | Complete |
 | Document | README, changelog, release notes, run instructions, security/contribution policies, this evidence pack, AGENTS.md, plan, and architecture notes describe actual behavior and limitations. | Complete |
-| Ship | Public repository [SMKehTDOG2335/bidforge](https://github.com/SMKehTDOG2335/bidforge) has the source and history. The Windows x64 executable archive is packaged locally; the GitHub release will be published after this change passes CI. No hosted app URL is configured. | In progress |
+| Ship | Public repository [SMKehTDOG2335/bidforge](https://github.com/SMKehTDOG2335/bidforge) has the source and history. The [v0.1.0 Windows x64 release](https://github.com/SMKehTDOG2335/bidforge/releases/tag/v0.1.0) includes a runnable executable archive and setup instructions. No hosted app URL is configured. | Complete |
 | Automate | `.github/workflows/ci.yml` runs formatting, Clippy, and tests on pushes and pull requests. [GitHub Actions run 46142891177](https://github.com/SMKehTDOG2335/bidforge/actions/runs/46142891177) passed on commit `bec73fd` with `actions/checkout@v7`. | Complete |
 
 ## Capabilities and models used
@@ -34,6 +34,7 @@ Repository owner: **SMKehTDOG2335**
 - `cargo build --release` - passed.
 - `scripts/package-windows-release.cmd` - passed; archive includes `bidforge.exe`, `LICENSE`, `THIRD-PARTY-NOTICES.md`, and `RUNNING.txt`.
 - Release executable startup - reported listening on `127.0.0.1:3219`.
+- GitHub [v0.1.0 release](https://github.com/SMKehTDOG2335/bidforge/releases/tag/v0.1.0) - published with the Windows x64 archive; GitHub reports the expected SHA-256 digest.
 - `dist/bidforge-windows-x86_64.zip` - built locally; SHA-256: `9cdce04d693f39561875e0920df809e022116e558388bf64326c01f9bb98bce5`.
 - `agent-browser --session bidforge-00979f0d5a87 open http://127.0.0.1:3217` - could not complete; browser navigation timed out when reaching the local host. No UI walkthrough is claimed.
 
@@ -43,7 +44,7 @@ Repository owner: **SMKehTDOG2335**
 - [x] Source code, AGENTS.md, tests, and commit history available in the public repository
 - [x] [Public GitHub repository created and pushed](https://github.com/SMKehTDOG2335/bidforge)
 - [x] [Codex evidence pack](https://github.com/SMKehTDOG2335/bidforge/blob/main/docs/EVIDENCE.md)
-- [ ] Runnable Windows x64 release published
+- [x] [Runnable Windows x64 release](https://github.com/SMKehTDOG2335/bidforge/releases/latest/download/bidforge-windows-x86_64.zip) published
 - [x] [Remote CI run 46142891177](https://github.com/SMKehTDOG2335/bidforge/actions/runs/46142891177) passed
 
 The GitHub repository is public and GitHub Issues are enabled. See the linked release and Actions run history for current artifacts and check results.
