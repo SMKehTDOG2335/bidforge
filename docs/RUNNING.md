@@ -22,7 +22,11 @@ Use only fictional procurement data. Local SQLite data persists at the configure
 
 The [published Windows x64 v0.1.0 archive](https://github.com/SMKehTDOG2335/bidforge/releases/download/v0.1.0/bidforge-windows-x86_64.zip) is the earlier seeded demo build and does not contain the account-based marketplace changes on `codex/multiplayer-mvp`. Extract the archive, run `bidforge.exe`, then visit `http://127.0.0.1:3000`. Do not confuse the old release with the current source branch.
 
-After the marketplace branch is reviewed and merged, pushing a version tag beginning with `v` triggers [the release workflow](../.github/workflows/release.yml). It builds the Windows ZIP, creates a SHA-256 sidecar, and publishes both to a GitHub Release. No tag or public marketplace release has been created from this branch.
+## Marketplace Windows v0.2.0 release
+
+Download the [v0.2.0 Windows x64 archive](https://github.com/SMKehTDOG2335/bidforge/releases/download/v0.2.0/bidforge-windows-x86_64.zip) from the marketplace release. Extract it, open PowerShell in the extracted folder, and follow the included `RUNNING.txt`. It runs the buyer/vendor application locally; this is not a public hosted multi-user URL. The [v0.2.0 Release](https://github.com/SMKehTDOG2335/bidforge/releases/tag/v0.2.0) also includes a SHA-256 checksum file.
+
+The [release workflow](../.github/workflows/release.yml) builds the Windows ZIP, creates a SHA-256 sidecar, and publishes both to a GitHub Release when a version tag beginning with `v` is pushed. The v0.2.0 marketplace release was built from `codex/multiplayer-mvp`; `main` and the Render UAT service still run the earlier demo.
 
 ## Render free UAT
 

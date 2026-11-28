@@ -28,6 +28,6 @@ Small businesses that routinely source goods can struggle to coordinate supplier
 - No payments, contract signing, logistics, external supplier catalog, or end-customer portal.
 - No RFQ invitations, saved catalogs, repeat-order templates, or private vendor-specific follow-up; the shared award rationale is only a first step. Validate these needs with buyers and vendors before choosing the next product slice.
 - Rate limiting and a robust account abuse/recovery process are not implemented.
-- Browser end-to-end testing and a new release of this marketplace branch remain outstanding.
+- Browser end-to-end testing and a hosted marketplace UAT deployment remain outstanding. The v0.2.0 Windows release is available for local use.
 
 Keep all testing on fictional data. Do not put confidential bids or customer information in the UAT service.
