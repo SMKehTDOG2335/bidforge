@@ -6,7 +6,8 @@
 - `cargo run` starts the app; `cargo test` runs the Rust test targets (currently unit tests).
 - `scripts/package-windows-release.cmd` builds the Windows release archive under ignored `dist/`.
 - `BIDFORGE_HOST` defaults to `127.0.0.1`; `PORT` defaults to `3000`; `BIDFORGE_DB` defaults to `data/bidforge.sqlite3`.
-- The app is a demo: its buyer/vendor role switch is not authentication.
+- Render UAT uses `render.yaml`, persistent SQLite storage, and shared HTTP Basic credentials from `BIDFORGE_UAT_USER` / `BIDFORGE_UAT_PASSWORD`.
+- The in-app buyer/vendor role switch remains a demo selector, not user identity or authorization.
 
 ## Working rules
 - Keep scoring and anomaly detection deterministic and independent from HTTP and storage.

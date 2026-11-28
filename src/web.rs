@@ -9,6 +9,7 @@ use axum::middleware::{self, Next};
 use axum::response::{Html, IntoResponse, Response};
 use axum::routing::{get, post};
 use axum::{Json, Router};
+use base64::Engine;
 use rusqlite::{Connection, OptionalExtension};
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -50,7 +51,71 @@ pub fn app(state: AppState) -> Router {
         .route("/api/rfqs/{id}/award", post(award))
         .route("/api/rfqs/{id}/bids", get(rfq_bids).post(submit_bid))
         .with_state(state)
+        .layer(middleware::from_fn(uat_auth))
         .layer(middleware::from_fn(security_headers))
+}
+
+async fn uat_auth(request: Request<Body>, next: Next) -> Response {
+    if request.uri().path() == "/healthz" && request.method() == axum::http::Method::GET {
+        return next.run(request).await;
+    }
+    if std::env::var("BIDFORGE_UAT_MODE").as_deref() != Ok("true") {
+        return next.run(request).await;
+    }
+    let (Ok(username), Ok(password)) = (
+        std::env::var("BIDFORGE_UAT_USER"),
+        std::env::var("BIDFORGE_UAT_PASSWORD"),
+    ) else {
+        return (
+            StatusCode::SERVICE_UNAVAILABLE,
+            "UAT access is not configured",
+        )
+            .into_response();
+    };
+    let authenticated = request
+        .headers()
+        .get(axum::http::header::AUTHORIZATION)
+        .is_some_and(|header| authorization_matches(header, &username, &password));
+    if !authenticated {
+        return auth_required();
+    }
+    next.run(request).await
+}
+
+fn authorization_matches(header: &HeaderValue, username: &str, password: &str) -> bool {
+    let Some(credentials) = header
+        .to_str()
+        .ok()
+        .and_then(|value| value.strip_prefix("Basic "))
+        .and_then(|value| base64::engine::general_purpose::STANDARD.decode(value).ok())
+        .and_then(|value| String::from_utf8(value).ok())
+    else {
+        return false;
+    };
+    let Some((provided_user, provided_password)) = credentials.split_once(':') else {
+        return false;
+    };
+    constant_time_equal(provided_user.as_bytes(), username.as_bytes())
+        && constant_time_equal(provided_password.as_bytes(), password.as_bytes())
+}
+
+fn constant_time_equal(left: &[u8], right: &[u8]) -> bool {
+    let mut difference = left.len() ^ right.len();
+    for index in 0..left.len().max(right.len()) {
+        difference |= usize::from(
+            left.get(index).copied().unwrap_or(0) ^ right.get(index).copied().unwrap_or(0),
+        );
+    }
+    difference == 0
+}
+
+fn auth_required() -> Response {
+    let mut response = (StatusCode::UNAUTHORIZED, "UAT credentials required").into_response();
+    response.headers_mut().insert(
+        axum::http::header::WWW_AUTHENTICATE,
+        HeaderValue::from_static("Basic realm=\"BidForge UAT\", charset=\"UTF-8\""),
+    );
+    response
 }
 
 async fn security_headers(request: Request<Body>, next: Next) -> Response {
@@ -709,6 +774,23 @@ async fn award(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn constant_time_comparison_accepts_only_exact_byte_sequences() {
+        assert!(constant_time_equal(b"uat-user", b"uat-user"));
+        assert!(!constant_time_equal(b"uat-user", b"uat-user2"));
+        assert!(!constant_time_equal(b"uat-user", b"uat-use"));
+    }
+
+    #[test]
+    fn uat_basic_auth_requires_exact_user_and_password() {
+        let good = HeaderValue::from_static("Basic dWF0OnBhc3N3b3Jk");
+        let wrong_password = HeaderValue::from_static("Basic dWF0Ondyb25n");
+        let wrong_scheme = HeaderValue::from_static("Bearer dWF0OnBhc3N3b3Jk");
+        assert!(authorization_matches(&good, "uat", "password"));
+        assert!(!authorization_matches(&wrong_password, "uat", "password"));
+        assert!(!authorization_matches(&wrong_scheme, "uat", "password"));
+    }
 
     fn demo_bid(id: &str) -> Bid {
         Bid {
