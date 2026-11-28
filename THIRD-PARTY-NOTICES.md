@@ -5,6 +5,7 @@ BidForge is distributed under the All Rights Reserved terms in [LICENSE](LICENSE
 | Package | Version | Declared license | Source |
 |---|---:|---|---|
 | atomic-waker | 1.1.2 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/atomic-waker/1.1.2) |
+| base64 | 0.22.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/base64/0.22.1) |
 | axum | 0.8.9 | MIT | [crates.io](https://crates.io/crates/axum/0.8.9) |
 | axum-core | 0.5.6 | MIT | [crates.io](https://crates.io/crates/axum-core/0.5.6) |
 | bitflags | 2.13.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/bitflags/2.13.2) |

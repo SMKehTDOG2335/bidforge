@@ -8,6 +8,13 @@ use std::sync::{Arc, Mutex};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    if std::env::var("BIDFORGE_UAT_MODE").as_deref() == Ok("true") {
+        let username = std::env::var("BIDFORGE_UAT_USER")?;
+        let password = std::env::var("BIDFORGE_UAT_PASSWORD")?;
+        if username.is_empty() || password.len() < 16 || username.contains(':') {
+            return Err("UAT requires a non-empty username (without ':') and a password of at least 16 bytes".into());
+        }
+    }
     let database_path = std::env::var_os("BIDFORGE_DB")
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from("data/bidforge.sqlite3"));

@@ -22,7 +22,8 @@ Vendor quote comparisons are hard to inspect when prices, delivery promises, and
 
 ## Later work
 
-- Add a real identity and organization boundary before using real procurement data.
+- Replace the shared UAT access gate and demo role selector with individual identity, authorization, and organization boundaries before using real procurement data.
 - Add RFQ creation and richer award export.
 - Add quote-text extraction only after choosing and documenting a model provider and a safe review flow.
-- Deploy the app after a hosted runtime and database are chosen.
+- Complete and verify the Render UAT deployment; the Blueprint currently uses an authenticated shared gate and persistent SQLite.
+- Add browser end-to-end coverage for the full buyer/vendor lifecycle.

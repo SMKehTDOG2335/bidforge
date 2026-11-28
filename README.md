@@ -22,7 +22,7 @@ The seed data is fictional and is created automatically on first launch.
 4. Try the open **Acoustic panels for studio** request as a vendor. Submit or update a quote; the buyer response omits unit prices until the request closes.
 5. Close the request early in the demo, then review the evaluation and audit event.
 
-The buyer/vendor switch is a **demo control, not authentication**. Do not use BidForge for real procurement, confidential data, or network-facing deployments.
+The buyer/vendor switch is a **demo control, not user identity or authorization**. Do not use BidForge for real procurement or confidential data. Networked UAT must use the shared HTTP Basic gate described below.
 
 ## What works
 
@@ -40,6 +40,10 @@ The buyer/vendor switch is a **demo control, not authentication**. Do not use Bi
 Download and extract the [latest Windows x64 release](https://github.com/SMKehTDOG2335/bidforge/releases/latest/download/bidforge-windows-x86_64.zip). In the extracted folder, start `bidforge.exe`, then open [http://127.0.0.1:3000](http://127.0.0.1:3000). Keep the console open while using the app; press **Ctrl+C** there to stop it.
 
 The release does not require Rust. It writes its fictional demo database to `data/bidforge.sqlite3` under its working directory. Full release instructions are in [docs/RUNNING.md](docs/RUNNING.md).
+
+## UAT
+
+The [Render Blueprint](render.yaml) provisions a protected UAT service with generated shared Basic credentials and a persistent SQLite disk. See [the UAT deployment instructions](docs/RUNNING.md#render-uat-deployment). UAT is for fictional data and workflow feedback only: Basic authentication is a shared preview gate, while the in-app buyer/vendor switch is still a demo role selector. This is not production identity or organization isolation.
 
 ## Run from source
 

@@ -7,7 +7,13 @@ The [latest Windows x64 release](https://github.com/SMKehTDOG2335/bidforge/relea
 3. Wait for the server address, then visit [http://127.0.0.1:3000](http://127.0.0.1:3000).
 4. Press **Ctrl+C** in the PowerShell window to stop the server.
 
-The app creates `data/bidforge.sqlite3` under its working directory and seeds fictional records when that database is empty. Keep the server on its default loopback address. This demo has no authentication and is not suitable for real or network-facing procurement.
+The app creates `data/bidforge.sqlite3` under its working directory and seeds fictional records when that database is empty. Keep the server on its default loopback address. Without UAT mode this demo has no authentication and is not suitable for real procurement.
+
+## Render UAT deployment
+
+The root [render.yaml](../render.yaml) defines a Singapore web service, persistent SQLite disk, health check, and generated HTTP Basic credentials. Connect this repository to Render as a Blueprint and apply the blueprint. Render will generate the UAT username and password; retrieve them from the service environment settings and share them only with UAT participants. The browser will prompt for those credentials. The service still uses fictional seed data and its buyer/vendor role switch is a demo control: this gate is for a limited UAT, not production identity or tenant isolation. Do not enter customer or confidential procurement data.
+
+The persistent disk requires a paid Render web service plan. Check Render's current pricing before applying the Blueprint.
 
 ## Rebuild the release archive
 
