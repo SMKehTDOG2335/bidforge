@@ -182,7 +182,9 @@ fn median(mut values: Vec<i64>) -> i64 {
     values.sort_unstable();
     let middle = values.len() / 2;
     if values.len().is_multiple_of(2) {
-        (values[middle - 1] + values[middle]) / 2
+        let lower = values[middle - 1];
+        let upper = values[middle];
+        lower / 2 + upper / 2 + (lower % 2 + upper % 2) / 2
     } else {
         values[middle]
     }
@@ -480,6 +482,11 @@ mod tests {
             ..Weights::default()
         };
         assert!(weights.validate().is_err());
+    }
+
+    #[test]
+    fn median_of_large_totals_does_not_overflow() {
+        assert_eq!(median(vec![i64::MAX, i64::MAX]), i64::MAX);
     }
 
     #[test]

@@ -11,7 +11,7 @@ Repository owner requested: **SMR360**
 | Understand | The supplied BidForge kit was treated as product reference. The open workspace repository had no commits or remotes; the new project was started in a separate repository. | Complete |
 | Plan | [PLAN.md](PLAN.md) records the problem, first product slice, implementation choices, and later work. | Complete |
 | Build | Native Rust scoring, SQLite demo storage, Axum HTTP routes, and a static browser UI are implemented. | Complete |
-| Test | Formatting, all 10 unit tests, and Clippy passed locally. A live local server started. Browser UI navigation was attempted but the browser environment could not reach the host loopback port. | Complete with UI limitation |
+| Test | Formatting, all 11 unit tests, and Clippy passed locally. A live local server started. Browser UI navigation was attempted but the browser environment could not reach the host loopback port. | Complete with UI limitation |
 | Review | Read-only final review of the diff found and fixed non-atomic close/award audit writes and silent scoring-weight fallback. Final diff was reviewed after fixes. | Complete |
 | Document | README, this evidence pack, AGENTS.md, plan, and architecture notes describe actual code and setup. | Complete |
 | Ship | Runnable locally using `cargo run`. No public GitHub repository or hosted URL exists yet. GitHub CLI authentication is invalid, blocking repository creation and push. | Local release ready; public ship blocked |
@@ -28,7 +28,7 @@ Repository owner requested: **SMR360**
 ## Verified results
 
 - `cargo fmt --all -- --check` - passed.
-- `cargo test --all-targets` - passed: 10 passed, 0 failed; binary target had 0 tests.
+- `cargo test --all-targets` - passed: 11 passed, 0 failed; binary target had 0 tests.
 - `cargo clippy --all-targets -- -D warnings` - passed.
 - `cargo run` - built and reported listening on `0.0.0.0:3217`.
 - `agent-browser --session bidforge-00979f0d5a87 open http://127.0.0.1:3217` - could not complete; browser navigation timed out when reaching the local host. No UI walkthrough is claimed.
