@@ -59,4 +59,4 @@ See [docs/EVIDENCE.md](docs/EVIDENCE.md) for the eight-stage lifecycle, capabili
 
 ## License
 
-All rights are reserved by `SMR360`; this is not an open-source license. The repository is public for viewing. GitHub's Terms of Service still grant GitHub users platform permissions to view and fork public repositories, so a public GitHub repository cannot make its content exclusively accessible to one person. See [LICENSE](LICENSE) and [GitHub's licensing guidance](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository).
+All rights are reserved by `SMKehTDOG2335`; this is not an open-source license. The repository is public for viewing. GitHub's Terms of Service still grant GitHub users platform permissions to view and fork public repositories, so a public GitHub repository cannot make its content exclusively accessible to one person. See [LICENSE](LICENSE) and [GitHub's licensing guidance](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository).

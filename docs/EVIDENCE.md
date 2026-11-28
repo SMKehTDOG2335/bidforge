@@ -2,7 +2,7 @@
 
 Project: **BidForge - sealed-bid procurement demo**  
 Challenge start: **28 November 2026**  
-Repository owner requested: **SMR360**
+Repository owner: **SMKehTDOG2335**
 
 ## Lifecycle stages
 
@@ -42,4 +42,4 @@ Repository owner requested: **SMR360**
 - [ ] Public live project URL (local runnable release supplied instead)
 - [ ] Remote CI run confirmed
 
-Public repository creation and push require valid GitHub CLI authentication. `gh auth status` reported an invalid token during this build.
+Public repository creation and push require valid GitHub CLI authentication for **SMKehTDOG2335**.

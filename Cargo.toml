@@ -4,6 +4,7 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.89"
 description = "A transparent sealed-bid procurement demo"
+repository = "https://github.com/SMKehTDOG2335/bidforge"
 
 [dependencies]
 axum = "0.8.9"
