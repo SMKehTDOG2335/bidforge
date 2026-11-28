@@ -1460,7 +1460,7 @@ mod tests {
                     "budget_paise": 10_000_000,
                     "closes_in_hours": 24,
                     "delivery_days": 14,
-                    "weights": {"price":50,"delivery":20,"quality":15,"reliability":10,"terms":5},
+                    "weights": {"price":40,"delivery":25,"quality":15,"reliability":10,"terms":10},
                     "items": [{"product":"Business laptop","quantity":1,"unit":"each","expected_gst":18}]
                 }),
             )
@@ -1469,6 +1469,9 @@ mod tests {
         .await;
         let rfq_id = created["rfq"]["id"].as_str().unwrap().to_owned();
         let item_id = created["items"][0]["id"].as_str().unwrap().to_owned();
+        let published_weights =
+            json!({"price":40,"delivery":25,"quality":15,"reliability":10,"terms":10});
+        assert_eq!(created["rfq"]["weights"], published_weights);
 
         let other_buyer_detail = call(
             &app,
@@ -1526,6 +1529,7 @@ mod tests {
         .await;
         assert_eq!(vendor_detail["bids"].as_array().unwrap().len(), 1);
         assert_eq!(vendor_detail["bids"][0]["vendor"]["name"], "Company 3");
+        assert_eq!(vendor_detail["rfq"]["weights"], published_weights);
 
         let closed = call(
             &app,

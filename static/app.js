@@ -81,10 +81,16 @@ function rfqItemRow(index) {
   return `<fieldset class="rfq-item"><legend>Line item ${index + 1}</legend><div class="rfq-item-fields"><label>Product or service<input name="item_product" minlength="2" maxlength="120" required /></label><label>Quantity<input name="item_quantity" type="number" min="1" max="1000000" value="1" required /></label><label>Unit<input name="item_unit" maxlength="20" value="each" required /></label><label>GST %<input name="item_gst" type="number" min="0" max="28" value="18" required /></label><button class="text-button" type="button" data-action="remove-rfq-item" aria-label="Remove line item ${index + 1}">Remove</button></div></fieldset>`;
 }
 
+function scoringWeightFields(weights = { price: 50, delivery: 20, quality: 15, reliability: 10, terms: 5 }) {
+  return [['price', 'Price'], ['delivery', 'Delivery'], ['quality', 'Supplier quality'], ['reliability', 'Reliability'], ['terms', 'Payment and warranty']]
+    .map(([key, label]) => `<label>${label} %<input name="weight_${key}" type="number" min="0" max="100" step="1" value="${weights[key]}" required /></label>`)
+    .join('');
+}
+
 function renderCreateRfq() {
   state.selectedId = null;
   state.detail = null;
-  appRoot.innerHTML = `${pageHeading('Buyer workspace', 'Publish a sourcing request', 'Vendors will be able to see the brief and submit sealed bids until the deadline.', '<button class="btn secondary small" data-action="cancel-create">Cancel</button>')}<section class="panel request-form-panel"><form id="rfq-form"><div class="request-form-grid"><div class="form-field form-span"><label for="rfq-title">Request title</label><input id="rfq-title" name="title" placeholder="e.g. Office laptops for a new team" minlength="4" maxlength="120" required /></div><div class="form-field"><label for="rfq-category">Category</label><input id="rfq-category" name="category" placeholder="e.g. IT hardware" minlength="2" maxlength="60" required /></div><div class="form-field"><label for="rfq-budget">Budget (₹)</label><input id="rfq-budget" name="budget" type="number" min="0.01" step="0.01" required /></div><div class="form-field"><label for="rfq-deadline">Accept bids for</label><select id="rfq-deadline" name="closes_in_hours"><option value="24">24 hours</option><option value="72" selected>3 days</option><option value="168">7 days</option><option value="336">14 days</option><option value="720">30 days</option></select></div><div class="form-field"><label for="rfq-delivery">Delivery within (days)</label><input id="rfq-delivery" name="delivery_days" type="number" min="1" max="365" value="14" required /></div></div><div class="request-items-heading"><div><h2>What do you need?</h2><p>Add each item vendors should price in their offer.</p></div><button class="btn secondary small" type="button" data-action="add-rfq-item">Add line item</button></div><div id="rfq-items">${rfqItemRow(0)}</div><div class="request-publish-footer"><p>Publishing opens the request to all registered vendors. Bid prices stay sealed until the request closes.</p><button class="btn" type="submit">Publish request</button></div></form></section>`;
+  appRoot.innerHTML = `${pageHeading('Buyer workspace', 'Publish a sourcing request', 'Vendors will be able to see the brief and submit sealed bids until the deadline.', '<button class="btn secondary small" data-action="cancel-create">Cancel</button>')}<section class="panel request-form-panel"><form id="rfq-form"><div class="request-form-grid"><div class="form-field form-span"><label for="rfq-title">Request title</label><input id="rfq-title" name="title" placeholder="e.g. Office laptops for a new team" minlength="4" maxlength="120" required /></div><div class="form-field"><label for="rfq-category">Category</label><input id="rfq-category" name="category" placeholder="e.g. IT hardware" minlength="2" maxlength="60" required /></div><div class="form-field"><label for="rfq-budget">Budget (₹)</label><input id="rfq-budget" name="budget" type="number" min="0.01" step="0.01" required /></div><div class="form-field"><label for="rfq-deadline">Accept bids for</label><select id="rfq-deadline" name="closes_in_hours"><option value="24">24 hours</option><option value="72" selected>3 days</option><option value="168">7 days</option><option value="336">14 days</option><option value="720">30 days</option></select></div><div class="form-field"><label for="rfq-delivery">Delivery within (days)</label><input id="rfq-delivery" name="delivery_days" type="number" min="1" max="365" value="14" required /></div></div><div class="request-items-heading"><div><h2>What do you need?</h2><p>Add each item vendors should price in their offer.</p></div><button class="btn secondary small" type="button" data-action="add-rfq-item">Add line item</button></div><div id="rfq-items">${rfqItemRow(0)}</div><section class="criteria-editor" aria-labelledby="criteria-title"><div><h2 id="criteria-title">How will bids be evaluated?</h2><p>Set criteria before publishing. These weights are visible to vendors and stay fixed for the award.</p></div><div class="criteria-fields">${scoringWeightFields()}</div><p id="weight-total-hint" class="filter-note" role="status" aria-live="polite">Weights must total 100%.</p></section><div class="request-publish-footer"><p>Publishing opens the request to all registered vendors. Bid prices stay sealed until the request closes.</p><button class="btn" type="submit">Publish request</button></div></form></section>`;
 }
 
 async function render(view = state.view) {
@@ -254,7 +260,9 @@ function renderDetail() {
 
 function renderItems(items, rfq) {
   const rows = items.map((item) => `<tr><td><strong>${esc(item.product)}</strong></td><td>${item.quantity.toLocaleString('en-IN')} ${esc(item.unit)}</td><td class="mono">${esc(item.id)}</td><td>${item.expected_gst}%</td></tr>`).join('');
-  return `<div class="detail-toolbar"><h2>Requested line items</h2><span class="muted">Delivery within ${rfq.delivery_days} days</span></div><section class="panel"><div class="table-wrap"><table class="data-table"><thead><tr><th>Item</th><th>Quantity</th><th>Item ID</th><th>Expected GST</th></tr></thead><tbody>${rows || '<tr><td colspan="4">No items available.</td></tr>'}</tbody></table></div></section>`;
+  const criteria = [['price', 'Price'], ['delivery', 'Delivery'], ['quality', 'Supplier quality'], ['reliability', 'Reliability'], ['terms', 'Payment and warranty']];
+  const weights = criteria.map(([key, label]) => `<div class="criteria-pill"><span>${label}</span><strong>${rfq.weights[key]}%</strong></div>`).join('');
+  return `<div class="detail-toolbar"><h2>Requested line items</h2><span class="muted">Delivery within ${rfq.delivery_days} days</span></div><section class="panel"><div class="table-wrap"><table class="data-table"><thead><tr><th>Item</th><th>Quantity</th><th>Item ID</th><th>Expected GST</th></tr></thead><tbody>${rows || '<tr><td colspan="4">No items available.</td></tr>'}</tbody></table></div></section><section class="panel criteria-panel"><div class="panel-header"><div><h2 class="panel-title">Published scoring criteria</h2><p class="panel-subtitle">These weights were set before bids opened and determine the award ranking.</p></div></div><div class="criteria-summary">${weights}</div></section>`;
 }
 
 function renderBidTab(rfq, items, bids) {
@@ -284,6 +292,9 @@ function renderDetailActivity(events) {
 function renderEvaluation() {
   const evaluation = state.evaluation;
   if (!evaluation) return '<div class="panel empty-state"><div><span class="loader"></span><p>Evaluating bids…</p></div></div>';
+  const publishedWeights = state.detail?.rfq.weights;
+  const usesPublishedWeights = publishedWeights && ['price', 'delivery', 'quality', 'reliability', 'terms'].every((key) => Number(evaluation.weights[key]) === Number(publishedWeights[key]));
+  const canAward = state.detail?.can_manage && state.detail.rfq.status === 'CLOSED' && usesPublishedWeights && state.includeHeld.size === 0;
   const winner = evaluation.ranking.find((row) => row.status === 'Ranked' && row.score !== null);
   const scoreKeys = [['price', 'Price'], ['delivery', 'Delivery'], ['quality', 'Quality'], ['reliability', 'Reliability'], ['terms', 'Terms']];
   const rankedRows = evaluation.ranking.map((row) => {
@@ -292,14 +303,17 @@ function renderEvaluation() {
     const total = row.total_paise === null ? '—' : inr(row.total_paise);
     const scores = row.scores || {};
     const breakdown = scoreKeys.map(([key, label]) => `<div class="score-cell"><div class="bar-label"><span>${label}</span><span>${scores[key] == null ? '—' : `${Number(scores[key]).toFixed(0)}%`}</span></div><div class="bar-track" role="img" aria-label="${label} score ${scores[key] == null ? 0 : Math.round(scores[key])} out of 100"><div class="bar-fill ${key}" style="width:${Math.max(0, Math.min(100, scores[key] || 0))}%"></div></div></div>`).join('');
-    const action = row.status === 'Held' && state.detail?.can_manage ? `<button class="text-button" data-action="include-held" data-bid="${esc(row.bid.id)}">${state.includeHeld.has(row.bid.id) ? 'Remove from ranking' : 'Include anyway'}</button>` : row.status === 'Ranked' && state.role === 'buyer' && state.detail?.can_manage ? `<button class="text-button" data-action="award" data-bid="${esc(row.bid.id)}">Award</button>` : '';
+    const includedHeld = state.includeHeld.has(row.bid.id);
+    const action = includedHeld ? `<button class="text-button" data-action="include-held" data-bid="${esc(row.bid.id)}">Remove from ranking</button>` : row.status === 'Held' && state.detail?.can_manage ? `<button class="text-button" data-action="include-held" data-bid="${esc(row.bid.id)}">Include anyway</button>` : row.status === 'Ranked' && state.role === 'buyer' && canAward ? `<button class="text-button" data-action="award" data-bid="${esc(row.bid.id)}">Award</button>` : '';
     const status = row.status === 'Ranked' ? '' : `<span class="status-pill status-${row.status === 'Held' ? 'held' : 'disqualified'}">${esc(row.status)}</span>`;
     return `<tr><td><span class="rank ${rankIndex === 0 && isRanked ? 'first' : ''}">${rankIndex >= 0 && isRanked ? rankIndex + 1 : '—'}</span></td><td><div class="score-vendor"><span class="vendor-avatar">${esc(initials(row.bid.vendor.name))}</span><div><strong>${esc(row.bid.vendor.name)}</strong><small>${row.bid.delivery_days} day delivery</small></div></div></td><td><strong>${total}</strong></td><td><span class="score-number">${row.score == null ? '—' : Number(row.score).toFixed(1)}</span></td><td>${status}${row.reason ? `<div class="filter-note">${esc(row.reason)}</div>` : ''}</td><td>${action}</td><td>${breakdown}</td></tr>`;
   }).join('');
   const criticalFlags = evaluation.anomalies.filter((flag) => flag.severity === 'CRITICAL').length;
-  const winnerCard = winner ? `<section class="winner-card"><div class="winner-kicker">Top ranked supplier</div><div class="winner-name">${esc(winner.bid.vendor.name)}</div><div class="winner-score">${Number(winner.score).toFixed(1)} points · ${inr(winner.total_paise)}</div><p class="winner-explanation">${esc(evaluation.explanation)}</p><div class="winner-actions">${state.detail?.can_manage ? `<button class="btn small" data-action="award" data-bid="${esc(winner.bid.id)}">Award supplier</button>` : ''}<button class="btn secondary small" data-action="print">Print summary</button></div></section>` : `<section class="winner-card"><div class="winner-kicker">Evaluation</div><div class="winner-name">No eligible bid yet</div><p class="winner-explanation">${esc(evaluation.explanation)}</p></section>`;
+  const winnerCard = winner ? `<section class="winner-card"><div class="winner-kicker">Top ranked supplier</div><div class="winner-name">${esc(winner.bid.vendor.name)}</div><div class="winner-score">${Number(winner.score).toFixed(1)} points · ${inr(winner.total_paise)}</div><p class="winner-explanation">${esc(evaluation.explanation)}</p><div class="winner-actions">${canAward ? `<button class="btn small" data-action="award" data-bid="${esc(winner.bid.id)}">Award supplier</button>` : ''}<button class="btn secondary small" data-action="print">Print summary</button></div></section>` : `<section class="winner-card"><div class="winner-kicker">Evaluation</div><div class="winner-name">No eligible bid yet</div><p class="winner-explanation">${esc(evaluation.explanation)}</p></section>`;
   const anomalies = evaluation.anomalies.length ? evaluation.anomalies.map((flag) => `<article class="anomaly"><div class="anomaly-top"><span class="anomaly-code">${esc(flag.code)}</span><span class="severity severity-${esc(flag.severity)}">${esc(flag.severity)}</span></div><p>${esc(flag.message)}</p><small>${esc(flag.vendor)}</small></article>`).join('') : '<div class="empty-state"><div><div class="empty-icon">✓</div><strong>No quote checks flagged</strong><p>All evaluated quotes passed the current checks.</p></div></div>';
-  return `<div class="eval-layout"><div class="stack">${winnerCard}<section class="panel"><div class="panel-header"><div><h2 class="panel-title">Bid ranking</h2><p class="panel-subtitle">Scores are out of 100. Select a bar to read its individual score.</p></div><span class="category-tag">${evaluation.ranking.filter((row) => row.status === 'Ranked').length} eligible</span></div><div class="table-wrap"><table class="data-table score-table"><thead><tr><th>#</th><th>Vendor</th><th>Total</th><th>Score</th><th>Status</th><th>Action</th><th>Score breakdown</th></tr></thead><tbody>${rankedRows || '<tr><td colspan="7">No bids were submitted.</td></tr>'}</tbody></table></div></section></div><aside class="stack"><section class="panel weight-panel"><div class="weight-header"><div><h3>Try another priority</h3><p>Move the price focus to see the ranking update.</p></div><span class="kpi-symbol">↗</span></div><div class="weight-focus"><div class="weight-label"><label for="price-focus">Price weight</label><output id="price-output">${state.priceFocus}%</output></div><input id="price-focus" type="range" min="0" max="100" step="5" value="${state.priceFocus}" aria-describedby="price-hint"/><div class="weight-scale"><span>Balanced</span><span>Price first</span></div><span id="price-hint" class="screen-reader">The other scoring weights adjust proportionally.</span></div><p class="filter-note">${criticalFlags ? `${criticalFlags} critical check${criticalFlags === 1 ? '' : 's'} require attention before award.` : 'Changing weights affects only this evaluation view.'}</p></section><section class="panel"><div class="panel-header"><div><h2 class="panel-title">Quote checks</h2><p class="panel-subtitle">Flags explain what deserves a second look.</p></div><span class="category-tag">${evaluation.anomalies.length} flagged</span></div><div class="anomaly-list">${anomalies}</div></section></aside></div>`;
+  const weightingNotice = state.includeHeld.size ? 'Held bids are included for review only. Remove them from the ranking before awarding.' : usesPublishedWeights ? 'What-if weights affect only this view. The published criteria determine the award.' : 'This is a what-if ranking. Restore the published criteria before awarding.';
+  const restoreAction = usesPublishedWeights && state.includeHeld.size === 0 ? '' : '<button class="btn secondary small" data-action="restore-published-weights">Restore award ranking</button>';
+  return `<div class="eval-layout"><div class="stack">${winnerCard}<section class="panel"><div class="panel-header"><div><h2 class="panel-title">Bid ranking</h2><p class="panel-subtitle">Scores are out of 100. Select a bar to read its individual score.</p></div><span class="category-tag">${evaluation.ranking.filter((row) => row.status === 'Ranked').length} eligible</span></div><div class="table-wrap"><table class="data-table score-table"><thead><tr><th>#</th><th>Vendor</th><th>Total</th><th>Score</th><th>Status</th><th>Action</th><th>Score breakdown</th></tr></thead><tbody>${rankedRows || '<tr><td colspan="7">No bids were submitted.</td></tr>'}</tbody></table></div></section></div><aside class="stack"><section class="panel weight-panel"><div class="weight-header"><div><h3>Try another priority</h3><p>Move the price focus to see a what-if ranking.</p></div><span class="kpi-symbol">↗</span></div><div class="weight-focus"><div class="weight-label"><label for="price-focus">Price weight</label><output id="price-output">${state.priceFocus}%</output></div><input id="price-focus" type="range" min="0" max="100" step="5" value="${state.priceFocus}" aria-describedby="price-hint"/><div class="weight-scale"><span>Balanced</span><span>Price first</span></div><span id="price-hint" class="screen-reader">The other scoring weights adjust proportionally.</span></div><p class="filter-note">${criticalFlags ? `${criticalFlags} critical check${criticalFlags === 1 ? '' : 's'} require attention before award. ` : ''}${weightingNotice}</p>${restoreAction}</section><section class="panel"><div class="panel-header"><div><h2 class="panel-title">Quote checks</h2><p class="panel-subtitle">Flags explain what deserves a second look.</p></div><span class="category-tag">${evaluation.anomalies.length} flagged</span></div><div class="anomaly-list">${anomalies}</div></section></aside></div>`;
 }
 
 function proportionalWeights(price) {
@@ -336,6 +350,15 @@ async function refreshEvaluation() {
   renderDetail();
 }
 
+async function restorePublishedWeights() {
+  try {
+    state.evaluation = await api(`/api/rfqs/${encodeURIComponent(state.selectedId)}/evaluation`);
+    state.priceFocus = state.evaluation.weights.price;
+    state.includeHeld.clear();
+    renderDetail();
+  } catch (error) { toast(error.message, true); }
+}
+
 async function submitAuth(form) {
   const values = Object.fromEntries(new FormData(form));
   try {
@@ -357,13 +380,18 @@ async function submitRfq(form) {
     expected_gst: Number(row.elements.item_gst.value),
   }));
   const values = new FormData(form);
+  const weights = { price: Number(values.get('weight_price')), delivery: Number(values.get('weight_delivery')), quality: Number(values.get('weight_quality')), reliability: Number(values.get('weight_reliability')), terms: Number(values.get('weight_terms')) };
+  if (Object.values(weights).reduce((sum, weight) => sum + weight, 0) !== 100) {
+    toast('Scoring weights must add up to 100%.', true);
+    return;
+  }
   const body = {
     title: values.get('title').trim(),
     category: values.get('category').trim(),
     budget_paise: Math.round(Number(values.get('budget')) * 100),
     closes_in_hours: Number(values.get('closes_in_hours')),
     delivery_days: Number(values.get('delivery_days')),
-    weights: { price: 50, delivery: 20, quality: 15, reliability: 10, terms: 5 },
+    weights,
     items,
   };
   try {
@@ -492,6 +520,7 @@ document.addEventListener('click', async (event) => {
   else if (action === 'logout') { await signOut(); }
   else if (action === 'close-rfq') { await closeRfq(); }
   else if (action === 'award') { await awardBid(target.dataset.bid); }
+  else if (action === 'restore-published-weights') { await restorePublishedWeights(); }
   else if (action === 'print') { window.print(); }
   else if (action === 'include-held') {
     if (state.includeHeld.has(target.dataset.bid)) state.includeHeld.delete(target.dataset.bid); else state.includeHeld.add(target.dataset.bid);
@@ -506,7 +535,12 @@ document.addEventListener('submit', (event) => {
 });
 
 document.addEventListener('input', (event) => {
-  if (event.target.id === 'price-focus') {
+  if (event.target.form?.id === 'rfq-form' && event.target.name.startsWith('weight_')) {
+    const inputs = [...event.target.form.querySelectorAll('[name^="weight_"]')];
+    const total = inputs.reduce((sum, input) => sum + Number(input.value || 0), 0);
+    const hint = document.querySelector('#weight-total-hint');
+    if (hint) hint.textContent = `Total: ${total}%${total === 100 ? ' — ready to publish' : ' — adjust to 100%'}`;
+  } else if (event.target.id === 'price-focus') {
     const price = Number(event.target.value);
     state.priceFocus = price;
     const output = document.querySelector('#price-output');

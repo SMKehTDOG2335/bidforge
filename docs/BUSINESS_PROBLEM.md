@@ -21,7 +21,7 @@ BidForge is not a replacement for GeM, a public-tender compliance system, an ERP
 - The buyer receives comparable submissions, with price hidden until closing; GST, delivery, budget, and similar-price checks flag items for human review.
 - A deterministic weighted comparison and audit trail support the buyer's decision. The buyer records a concise award rationale that participating vendors can read after the decision; award price details remain private to vendors.
 
-The current build is only an MVP: it has open vendor registration and no verified identities, RFQ invitations, saved catalogs, repeat-order templates, purchase orders, invoice handling, or private supplier-specific feedback. Evaluation weights default to a fixed split in the browser when a buyer creates an RFQ. The shared award rationale is a first step toward transparent outcomes, not tailored supplier coaching. These gaps should guide customer validation, not be described as existing features.
+The current build is only an MVP: it has open vendor registration and no verified identities, RFQ invitations, saved catalogs, repeat-order templates, purchase orders, invoice handling, or private supplier-specific feedback. Buyers can set scoring weights when creating an RFQ; the published weights are visible to vendors and remain fixed for the award. The shared award rationale is a first step toward transparent outcomes, not tailored supplier coaching. These gaps should guide customer validation, not be described as existing features.
 
 ## Validate before expanding
 
