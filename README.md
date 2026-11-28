@@ -16,6 +16,8 @@ BidForge gives a business a shared, structured path from a purchasing need to a 
 
 The score is a decision aid, not an automatic purchasing decision. Price, delivery, supplier history, and terms are scored using the published request weights. Outliers, budget overruns, delivery misses, GST mismatches, and similar offers can be flagged for human review. A similar-bid flag is not proof of collusion.
 
+The initial customer hypothesis is repeat, line-item sourcing for small businesses and MSMEs, where supplier coordination and quote comparison can be costly. See the sourced [business problem and validation plan](docs/BUSINESS_PROBLEM.md); this is a hypothesis to validate with buyers and vendors, not a claim that BidForge has proven market demand.
+
 **For the buying business:** less quote chasing across email and spreadsheets, a consistent comparison, and a traceable reason for the award. **For vendors:** one clear brief and a private offer process. **For the business's customers:** a potential indirect benefit through more reliable sourcing and faster purchasing; BidForge does not sell to or serve those end customers directly.
 
 ## Current scope and limitations
