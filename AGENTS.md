@@ -3,7 +3,7 @@
 ## Verified project facts
 - The application is a Rust HTTP server with a small static browser client.
 - Domain rules live in `src/domain.rs`; SQLite access and demo data live in `src/store.rs`; HTTP handlers live in `src/web.rs`.
-- `cargo run` starts the app; `cargo test` runs unit and integration tests.
+- `cargo run` starts the app; `cargo test` runs the Rust test targets (currently unit tests).
 - The app is a demo: its buyer/vendor role switch is not authentication.
 
 ## Working rules
