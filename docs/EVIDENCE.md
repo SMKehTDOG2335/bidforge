@@ -21,7 +21,7 @@ Repository owner: **SMKehTDOG2335**
 
 - **Coding assistant:** Codex, GPT-6.
 - **Application model:** None. The app makes no LLM or external API calls; scoring and quote checks are deterministic Rust code.
-- **Tools:** local shell and Git, Rust/Cargo, the six requested skill instructions, GitHub repository access, and agent-browser for attempted local UI inspection.
+- **Tools:** local shell and Git, Rust/Cargo, GitHub repository access, and the local review-agent skill. The six requested `npx skills use` commands were attempted on 2026-11-28, but npm registry DNS resolution failed (`ENOTFOUND registry.npmjs.org`), so their generated remote instructions could not be read. The local browser environment could not reach the app's loopback server; no visual walkthrough is claimed.
 - **Reference:** The supplied BidForge prep kit defines the procurement problem and scoring behavior. This build implements sealed bids, explainable scoring, outlier/tax/delivery checks, similar-bid warnings, and award confirmation. Quote-text AI import is deferred until a model provider and safe review/data flow are chosen.
 - [Rust Anything](https://github.com/erkamyaman/rust-anything) demonstrates behavior-parity tests for Rust migrations. BidForge uses regression tests for scoring, anomaly thresholds, and bid redaction; it did not install or run that tool because there was no pre-existing implementation to port.
 - **Privacy:** seed vendors, requests, and quotes are fictional; no credentials are stored in the repository.
@@ -51,14 +51,24 @@ The GitHub repository is public and GitHub Issues are enabled. See the linked re
 
 ## Marketplace MVP iteration (branch `codex/multiplayer-mvp`)
 
-The original evidence above documents the published v0.1.0 fictional-data demo. This separate iteration replaces the role selector with a buyer/vendor account workflow. It is not yet on `main` or in the live Render service, and no new release has been published.
+The original evidence above documents the published v0.1.0 fictional-data demo. The marketplace iteration replaces its role selector with buyer/vendor accounts and is released as v0.2.0 from `codex/multiplayer-mvp`. It is not merged to `main` or deployed to the live Render service.
 
 - Buyers and vendors register separate accounts; password hashes use PBKDF2-HMAC-SHA256 and login sessions use random server-side tokens stored by hash.
+- Buyers can choose the scoring weights before publishing; vendors see the same published criteria before they bid. A what-if ranking or held-bid override cannot expose an award action; restoring the award ranking returns to the published criteria.
 - Buyers create line-item requests. Request ownership is enforced by the HTTP API.
 - Vendors submit bids tied to their account. Vendors receive their own bid only; buyer responses omit price fields while a request is open. Event details are redacted from vendor responses.
 - Awards require a 10–500 character buyer rationale. Vendors who submitted a bid can read that rationale in the request activity and revisit closed requests from their bid history; award and competitor price details remain private. The HTTP lifecycle test checks invalid-note rejection, participant feedback, nonparticipant redaction, and bid isolation.
 - The HTTP integration test exercises separate buyer/vendor accounts, unauthorized access, owner isolation, sealed bid behavior, close, scoring, and award. It also checks that the vendor cannot read the award price from the activity event.
-- `cargo test --all-targets --offline` passed: 19 tests, 0 failures. `cargo clippy --all-targets --offline -- -D warnings`, `cargo fmt --all -- --check`, `node --check static/app.js`, and `git diff --check` passed locally on 28 November 2026.
-- `cargo build --release --offline` and `cmd /c scripts\package-windows-release.cmd` completed. The generated local archive is `dist/bidforge-windows-x86_64.zip` (SHA-256 `33aa44977b4c3cfb31f0de4428654ae491a081ae61d25539c42a7dc94e53e77c`); it contains `bidforge.exe`, `LICENSE`, `THIRD-PARTY-NOTICES.md`, and marketplace-specific `RUNNING.txt` setup steps. This artifact has not been uploaded as a GitHub release.
-- A browser attempt to reach `http://127.0.0.1:3219` timed out in the browser environment, so visual browser QA is not claimed. No live deployment or fresh binary release is claimed for this branch.
+- On 28 November 2026, `cargo check --all-targets --offline`, `cargo fmt --all -- --check`, `cargo test --all-targets --offline` (19 passed, 0 failed), `cargo clippy --all-targets --offline -- -D warnings`, `node --check static/app.js`, and `git diff --check` passed locally.
+- `cmd /c scripts\package-windows-release.cmd` created `dist/bidforge-windows-x86_64.zip` for v0.2.0. SHA-256: `978d90ac2f531b6085a976cd9af026cb4cd322f603eb838eadc05ad068a26453`. The ZIP contains `bidforge.exe`, `LICENSE`, `THIRD-PARTY-NOTICES.md`, and marketplace setup instructions in `RUNNING.txt`.
+- The packaged executable started and reported listening on `127.0.0.1:3102`. The in-app browser and a separate PowerShell request could not reach the isolated process, so browser UI behavior is not visually verified.
+- The v0.2.0 GitHub Release contains the Windows archive and SHA-256 sidecar. The public Render service remains on the earlier demo; no hosted marketplace deployment is claimed.
 - Known UAT limitations: free Render persistence is ephemeral; no email verification, account recovery, rate limiting, or verified business identity exists. Keep data fictional.
+
+## Marketplace shipping status
+
+- The buyer/vendor source and history are public on `codex/multiplayer-mvp`; the release version is 0.2.0.
+- The public [v0.2.0 Windows x64 release](https://github.com/SMKehTDOG2335/bidforge/releases/tag/v0.2.0) is built from this marketplace branch. It is a runnable local server, not a public hosted service URL.
+- `main` and the configured Render UAT service remain the earlier demo. A marketplace deployment still requires review/merge and a Render deploy; free Render data is ephemeral.
+- The API integration test exercises buyer registration, vendor registration, request ownership, bid redaction, custom published criteria, closing, evaluation, and award. Browser QA remains unverified because this executor and its embedded browser could not reach the Rust server's loopback port.
+- The Windows release workflow published the archive and checksum from the v0.2.0 tag. Local package contents and executable startup were verified separately.

@@ -24,7 +24,7 @@ The initial customer hypothesis is repeat, line-item sourcing for small business
 
 This is an MVP/UAT application, not a production procurement system. Accounts are local to one SQLite database; there is no email verification, password recovery, MFA, organization or tenant administration, payment, contract signing, shipping, or customer portal. Award rationale is shared with participants; private, vendor-specific coaching is not available. The first registered account is not identity-verified. Keep all data fictional. Free Render hosting uses an ephemeral filesystem, can sleep, and can reset stored data. Do not rely on it for durable records.
 
-The public `main` branch and its existing v0.1.0 release represent the earlier fictional-data demo with a buyer/vendor demo selector. The authenticated marketplace workflow is currently being built on `codex/multiplayer-mvp`; the main-branch live UAT and release do not include that work until it is reviewed and released.
+The public `main` branch and v0.1.0 release represent the earlier fictional-data demo with a buyer/vendor demo selector. The authenticated buyer/vendor marketplace is available on `codex/multiplayer-mvp` and in the v0.2.0 runnable release. It has not been merged to `main` or deployed to the Render UAT service; that live service still runs the earlier demo.
 
 ## Run the current source
 
@@ -76,14 +76,14 @@ flowchart LR
 
 The [Render Blueprint](render.yaml) is free and protects the preview with generated shared HTTP Basic credentials. That gate is separate from the buyer/vendor accounts inside BidForge. The configured database path is `/tmp/bidforge.sqlite3`; Render free instances can sleep and their filesystem is ephemeral. See [UAT and local run notes](docs/RUNNING.md). The current live UAT is still the earlier `main` build until the multiplayer branch is reviewed and deployed.
 
-The [Windows release workflow](.github/workflows/release.yml) builds and attaches the runnable ZIP and SHA-256 checksum to a GitHub Release when a `v*` tag is pushed. It is on the marketplace feature branch; that branch has not yet produced a public release.
+The [Windows release workflow](.github/workflows/release.yml) builds and attaches the runnable ZIP and SHA-256 checksum to a GitHub Release when a `v*` tag is pushed. The marketplace release is [v0.2.0](https://github.com/SMKehTDOG2335/bidforge/releases/tag/v0.2.0); it can be run locally but is not a hosted multi-user URL.
 
 ## Challenge submission
 
 - **GitHub repository:** [SMKehTDOG2335/bidforge](https://github.com/SMKehTDOG2335/bidforge)
-- **Codex evidence pack:** [docs/EVIDENCE.md](docs/EVIDENCE.md)
-- **Existing runnable release:** [Windows x64 v0.1.0](https://github.com/SMKehTDOG2335/bidforge/releases/tag/v0.1.0) (the earlier demo, not this in-progress marketplace build)
-- A runnable release for the multiplayer MVP is still pending.
+- **Codex evidence pack:** [docs/EVIDENCE.md](https://github.com/SMKehTDOG2335/bidforge/blob/codex/multiplayer-mvp/docs/EVIDENCE.md)
+- **Runnable marketplace release:** [Windows x64 v0.2.0](https://github.com/SMKehTDOG2335/bidforge/releases/tag/v0.2.0)
+- **Earlier demo:** [Windows x64 v0.1.0](https://github.com/SMKehTDOG2335/bidforge/releases/tag/v0.1.0)
 
 ## License
 
