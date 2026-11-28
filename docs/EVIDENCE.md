@@ -15,7 +15,7 @@ Repository owner: **SMKehTDOG2335**
 | Review | Read-only final review of the diff found and fixed non-atomic close/award audit writes and silent scoring-weight fallback. Final diff was reviewed after fixes. | Complete |
 | Document | README, this evidence pack, AGENTS.md, plan, and architecture notes describe actual code and setup. | Complete |
 | Ship | Public repository [SMKehTDOG2335/bidforge](https://github.com/SMKehTDOG2335/bidforge) is created and `main` is pushed. GitHub reports visibility `PUBLIC`; Issues are enabled. The app is runnable locally using `cargo run`; no hosted app URL is configured. | Complete |
-| Automate | `.github/workflows/ci.yml` runs formatting, Clippy, and tests on pushes and pull requests. GitHub Actions run 46141214758 was in progress after the initial push. | Configured; remote run pending |
+| Automate | `.github/workflows/ci.yml` runs formatting, Clippy, and tests on pushes and pull requests. [GitHub Actions run 46141305663](https://github.com/SMKehTDOG2335/bidforge/actions/runs/46141305663) passed on the pushed `main` commit. | Complete |
 
 ## Capabilities and models used
 
@@ -31,6 +31,7 @@ Repository owner: **SMKehTDOG2335**
 - `cargo fmt --all -- --check` - passed.
 - `cargo test --all-targets` - passed: 13 passed, 0 failed; binary target had 0 tests.
 - `cargo clippy --all-targets -- -D warnings` - passed.
+- [Remote GitHub Actions run 46141305663](https://github.com/SMKehTDOG2335/bidforge/actions/runs/46141305663) - passed (`Rust checks`).
 - `cargo run` - built and reported listening on `0.0.0.0:3217`.
 - `agent-browser --session bidforge-00979f0d5a87 open http://127.0.0.1:3217` - could not complete; browser navigation timed out when reaching the local host. No UI walkthrough is claimed.
 
@@ -39,6 +40,6 @@ Repository owner: **SMKehTDOG2335**
 - [x] Runnable local release with setup instructions
 - [x] Source code, AGENTS.md, tests, and commit history available in the public repository
 - [x] [Public GitHub repository created and pushed](https://github.com/SMKehTDOG2335/bidforge)
-- [ ] Remote CI run confirmed
+- [x] Remote CI run confirmed
 
-The GitHub repository is public and GitHub Issues are enabled. The configured GitHub Actions run still needs a completed result.
+The GitHub repository is public and GitHub Issues are enabled. The first pushed `main` commit passed the configured GitHub Actions checks.
