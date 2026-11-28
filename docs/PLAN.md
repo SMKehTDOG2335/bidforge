@@ -2,28 +2,32 @@
 
 ## Problem
 
-Vendor quote comparisons are hard to inspect when prices, delivery promises, and evaluation criteria live in separate spreadsheets. The first build focuses on two needs: keep offers private until the deadline and make a buyer's decision explainable afterwards.
+Small businesses that routinely source goods can struggle to coordinate suppliers and compare quotes on a like-for-like basis. See [Business problem and product hypothesis](BUSINESS_PROBLEM.md) for research evidence, limits, and a customer-validation plan.
 
-## Product slice
+## Marketplace MVP
 
-1. Seed one closed and one open fictional request.
-2. Let a buyer inspect the closed request's bids and evaluation.
-3. Let vendors submit or update quotes for the open request.
-4. Keep those prices out of every buyer-facing response until the request closes.
-5. Record deadline closures and awards in an audit history.
+1. Give each buyer and vendor a separate account with a server-side session.
+2. Let a buyer publish an RFQ with line items, a budget, delivery requirements, and a closing time.
+3. Let vendors browse open requests and create or update their own offer.
+4. Keep bid price fields hidden from the buyer until close, and isolate bids by vendor.
+5. Let only the owning buyer close the request, review deterministic weighted scoring and warning signals, and record an award.
+6. Record important sourcing actions in an audit history.
 
-## Implementation choices
+## Verified implementation
 
-- Rust domain functions are pure and covered by unit tests.
-- Axum handles HTTP; SQLite stores the demo records.
-- The browser client is static HTML, CSS, and JavaScript.
-- No account service, production identity, or hosted model is required for the runnable demo.
-- The role switch exists only to make the demo navigable; it provides no real access control.
+- Rust domain functions contain scoring and review rules; Axum routes enforce account roles, request ownership, and response redaction.
+- PBKDF2-HMAC-SHA256 password hashing and opaque random server-side sessions are implemented in `src/auth.rs`.
+- SQLite persists accounts, supplier profiles, RFQs, items, bids, and events in the configured database.
+- The browser client provides registration, sign-in, buyer RFQ creation, vendor bidding, comparison, close, and award interactions.
+- Seed RFQs remain fictional read-only examples so new accounts can exercise the real workflow without owning or changing sample requests.
 
-## Later work
+## Known gaps before production use
 
-- Replace the shared UAT access gate and demo role selector with individual identity, authorization, and organization boundaries before using real procurement data.
-- Add RFQ creation and richer award export.
-- Add quote-text extraction only after choosing and documenting a model provider and a safe review flow.
-- Complete and verify the Render UAT deployment; the Blueprint currently uses an authenticated shared gate and persistent SQLite.
-- Add browser end-to-end coverage for the full buyer/vendor lifecycle.
+- No email verification, password reset, MFA, organization administration, or formal identity verification.
+- The database has no multi-tenant organization model or durable managed database deployment. Free Render storage is temporary and may reset.
+- No payments, contract signing, logistics, external supplier catalog, or end-customer portal.
+- No RFQ invitations, saved catalogs, repeat-order templates, or private vendor-specific follow-up; the shared award rationale is only a first step. Validate these needs with buyers and vendors before choosing the next product slice.
+- Rate limiting and a robust account abuse/recovery process are not implemented.
+- Browser end-to-end testing and a hosted marketplace UAT deployment remain outstanding. The v0.2.0 Windows release is available for local use.
+
+Keep all testing on fictional data. Do not put confidential bids or customer information in the UAT service.
