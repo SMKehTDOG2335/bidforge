@@ -76,6 +76,8 @@ flowchart LR
 
 The [Render Blueprint](render.yaml) is free and protects the preview with generated shared HTTP Basic credentials. That gate is separate from the buyer/vendor accounts inside BidForge. The configured database path is `/tmp/bidforge.sqlite3`; Render free instances can sleep and their filesystem is ephemeral. See [UAT and local run notes](docs/RUNNING.md). The current live UAT is still the earlier `main` build until the multiplayer branch is reviewed and deployed.
 
+The [Windows release workflow](.github/workflows/release.yml) builds and attaches the runnable ZIP and SHA-256 checksum to a GitHub Release when a `v*` tag is pushed. It is on the marketplace feature branch; that branch has not yet produced a public release.
+
 ## Challenge submission
 
 - **GitHub repository:** [SMKehTDOG2335/bidforge](https://github.com/SMKehTDOG2335/bidforge)

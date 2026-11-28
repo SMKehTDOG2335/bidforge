@@ -22,6 +22,8 @@ Use only fictional procurement data. Local SQLite data persists at the configure
 
 The [published Windows x64 v0.1.0 archive](https://github.com/SMKehTDOG2335/bidforge/releases/download/v0.1.0/bidforge-windows-x86_64.zip) is the earlier seeded demo build and does not contain the account-based marketplace changes on `codex/multiplayer-mvp`. Extract the archive, run `bidforge.exe`, then visit `http://127.0.0.1:3000`. Do not confuse the old release with the current source branch.
 
+After the marketplace branch is reviewed and merged, pushing a version tag beginning with `v` triggers [the release workflow](../.github/workflows/release.yml). It builds the Windows ZIP, creates a SHA-256 sidecar, and publishes both to a GitHub Release. No tag or public marketplace release has been created from this branch.
+
 ## Render free UAT
 
 The root [render.yaml](../render.yaml) configures a free Singapore web service, health check, and generated shared HTTP Basic username/password. Apply it as a Render Blueprint, then find the generated values in the service environment settings. The browser asks for these shared UAT credentials before the app loads; they are separate from each buyer/vendor's BidForge account.
