@@ -1,0 +1,75 @@
+* { box-sizing: border-box; }
+:root {
+  color-scheme: light;
+  --ink: #112523;
+  --muted: #495e5a;
+  --accent: #135846;
+  --border: #cedbd4;
+  font: 16px/1.55 system-ui, sans-serif;
+  background: #edf2ee;
+  color: var(--ink);
+}
+body { margin: 0; }
+a { color: var(--accent); text-underline-offset: .2em; }
+a:focus-visible, button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
+  outline: 3px solid #227e65;
+  outline-offset: 4px;
+}
+.site-header, main, .site-footer { max-width: 68rem; margin: auto; padding-inline: clamp(1rem, 4vw, 3rem); }
+.site-header, .site-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .8rem; padding-block: 1rem; }
+.site-header nav { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; }
+.brand { display: inline-flex; gap: .6rem; align-items: center; font-size: 1.2rem; font-weight: 750; text-decoration: none; color: var(--ink); }
+.brand span { background: var(--ink); color: white; padding: .1rem .55rem; border-radius: .45rem; }
+.intro { padding: clamp(2rem, 6vw, 4.5rem) 0 2rem; }
+h1, h2, h3, h4, p { margin: 0; }
+h1 { font: 650 clamp(2.55rem, 8vw, 5.6rem)/1.02 Georgia, serif; letter-spacing: -.055em; }
+h2 { font-size: clamp(1.3rem, 4vw, 1.8rem); line-height: 1.2; }
+h3 { font-size: 1.12rem; }
+p { color: var(--muted); }
+.intro > p:not(.eyebrow) { max-width: 42rem; margin-top: .95rem; font-size: 1.06rem; }
+.eyebrow { font-size: .75rem; text-transform: uppercase; letter-spacing: .1em; font-weight: 800; color: var(--accent); margin-bottom: .35rem; }
+.actions, .transport { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem; }
+.actions { margin-top: 1rem; }
+button, .button {
+  display: inline-block;
+  cursor: pointer;
+  min-height: 44px;
+  padding: .55rem .9rem;
+  border: 1px solid var(--accent);
+  border-radius: .5rem;
+  background: var(--accent);
+  color: #fff;
+  text-decoration: none;
+  font: inherit;
+  font-weight: 680;
+}
+button:hover, .button:hover { background: #0c4233; }
+.secondary, .chapters button { background: #fff; color: var(--accent); border-color: var(--border); }
+.secondary:hover, .chapters button:hover { background: #e5efe8; }
+button:disabled { cursor: default; border-color: var(--border); background: #edf2ee; color: var(--muted); }
+.guide, .workspace { background: white; border: 1px solid var(--border); border-radius: .9rem; padding: clamp(.95rem, 3vw, 1.75rem); margin-block: 0 1rem; scroll-margin-top: 1rem; }
+.guide-heading, .request-heading { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: .8rem; }
+.request-heading p:last-child { margin-top: .45rem; }
+.transport { font-variant-numeric: tabular-nums; }
+#time { min-width: 6.1ch; color: var(--muted); }
+input[type=range] { width: 100%; margin: .65rem 0; accent-color: var(--accent); cursor: pointer; min-height: 26px; }
+input[type=range]:disabled { cursor: default; }
+.chapters { display: flex; flex-wrap: wrap; gap: .4rem; padding: 0; list-style: none; margin: 0 0 .7rem; }
+.chapters button[aria-current=step] { background: #dcebe3; border-color: var(--accent); }
+#caption { min-height: 3.1em; }
+.status, .ranking { border-radius: 5rem; padding: .28rem .65rem; color: #104735; background: #e1eee6; font-weight: 700; font-size: .85rem; }
+.sealed, .weights, .audit { margin-top: 1rem; padding: 1rem; background: #f2f6f3; border-radius: .65rem; }
+.sealed p, .audit p:not(.eyebrow) { margin-block: .3rem .8rem; }
+.weights { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+.weights label { display: flex; justify-content: space-between; gap: .5rem; font-weight: 750; }
+#other-weights { font-size: .85rem; }
+.quotes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .8rem; margin-top: .8rem; }
+.quote { display: grid; align-content: start; gap: .5rem; padding: .9rem; border-radius: .65rem; border: 1px solid var(--border); }
+.quote[data-leading] { border-color: var(--accent); }
+.ranking { justify-self: start; }
+.quote dl { margin: 0; display: grid; grid-template-columns: 1fr auto; gap: .3rem .6rem; }
+.quote dt { color: var(--muted); }
+.quote dd { margin: 0; font-weight: 700; text-align: end; }
+.quote button { justify-self: start; }
+.site-footer { font-size: .9rem; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
